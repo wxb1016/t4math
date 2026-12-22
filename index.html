@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Kuiz Interaktif 3D Flashcard Matematik Tingkatan 4 (KSSM) — 11 Topik, 210 Soalan Bernota, Graf Donat, Audio & Grafik SVG." />
+  <title>Kuiz 3D Matematik Tingkatan 4 — Bernota & Interaktif</title>
+  <style>
+    /* =====================================================
+       TEMA MODEN & PEMBOLEH UBAH CSS
+       ===================================================== */
+    :root {
+      --bg-deep: #090e1c;
+      --bg-mid: #101b36;
+      --surface: rgba(255, 255, 255, 0.08);
+      --surface-strong: rgba(255, 255, 255, 0.15);
+      --border: rgba(255, 255, 255, 0.16);
+      --text-light: #f8fafc;
+      --text-muted: #cbd5e1;
+      --card-bg: #ffffff;
+      --card-text: #0f172a;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #d1fae5;
+      --red: #f43f5e;
+      --red-dark: #be123c;
+      --red-soft: #ffe4e6;
+      --amber: #f59e0b;
+      --amber-soft: #fef3c7;
+      --indigo: #6366f1;
+      --sky: #0ea5e9;
+      --shadow-3d: 0 28px 64px -18px rgba(2, 6, 23, 0.72);
+      --shadow-soft: 0 12px 30px -12px rgba(2, 6, 23, 0.48);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: var(--font);
+      color: var(--text-light);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(99, 102, 241, 0.34), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(20, 184, 166, 0.25), transparent 34%),
+        radial-gradient(circle at 50% 92%, rgba(236, 72, 153, 0.18), transparent 38%),
+        linear-gradient(155deg, var(--bg-deep) 0%, var(--bg-mid) 54%, #0c1426 100%);
+      background-attachment: fixed;
+      overflow-x: clip;
+      line-height: 1.5;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 16px 64px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Bar Atas */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 22px;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-icon { width: 46px; height: 46px; flex-shrink: 0; filter: drop-shadow(0 6px 14px rgba(99, 102, 241, 0.45)); }
+    .brand h1 { font-size: clamp(1.02rem, 2.2vw, 1.36rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+
+    .topbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 0.84rem; font-weight: 700;
+    }
+    .stat-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-light);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.83rem; font-weight: 700; font-family: inherit;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .icon-btn:hover { background: var(--surface-strong); border-color: rgba(255,255,255,0.32); transform: translateY(-1px); }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.active { background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.55); color: #a7f3d0; }
+
+    /* Tab Navigasi */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .nav-tab {
+      appearance: none; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: var(--text-muted);
+      border-radius: 16px; padding: 12px 10px;
+      font-family: inherit; font-size: 0.9rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.22s ease;
+    }
+    .nav-tab:hover { background: rgba(255,255,255,0.12); color: #fff; transform: translateY(-2px); }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #6366f1 0%, #0ea5e9 100%);
+      color: #fff; border-color: rgba(255,255,255,0.32);
+      box-shadow: 0 12px 28px -10px rgba(99, 102, 241, 0.72);
+    }
+
+    .view-section { display: none; animation: fadeUp 0.34s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero */
+    .hero-banner {
+      display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: center;
+      padding: 22px 24px; border-radius: 26px;
+      background: linear-gradient(135deg, rgba(99,102,241,0.24), rgba(20,184,166,0.14));
+      border: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .hero-banner h2 { font-size: clamp(1.3rem, 3vw, 1.96rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 8px; }
+    .hero-banner p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 14px; }
+    .hero-cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .btn-primary, .btn-secondary {
+      appearance: none; border: none; border-radius: 14px;
+      padding: 11px 18px; font-family: inherit; font-size: 0.9rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff; box-shadow: 0 10px 24px -10px rgba(16, 185, 129, 0.85);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -10px rgba(16, 185, 129, 0.95); }
+    .btn-secondary { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+
+    /* Graf Donat */
+    .hero-donut-box {
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      padding: 14px 16px; border-radius: 20px;
+      background: rgba(15, 23, 42, 0.56); border: 1px solid var(--border);
+    }
+    .donut-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .donut-svg { transform: rotate(-90deg); display: block; }
+    .donut-track { fill: none; stroke: rgba(255,255,255,0.13); }
+    .donut-seg { fill: none; stroke-linecap: round; transition: stroke-dashoffset 0.7s cubic-bezier(0.22,1,0.36,1), stroke-dasharray 0.7s cubic-bezier(0.22,1,0.36,1); }
+    .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+    .donut-pct { font-weight: 800; line-height: 1.05; }
+    .donut-lbl { font-size: 0.68rem; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
+
+    .legend-list { display: flex; flex-direction: column; gap: 6px; font-size: 0.84rem; font-weight: 600; }
+    .legend-item { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .legend-swatch { width: 11px; height: 11px; border-radius: 4px; flex-shrink: 0; }
+
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .section-head h3 { font-size: 1.18rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .section-hint { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* =====================================================
+       KAROUSEL 3D TOPIK (11 TOPIK)
+       ===================================================== */
+    .carousel-shell { position: relative; padding: 14px 0 8px; user-select: none; touch-action: pan-y; }
+    .carousel-viewport {
+      width: 100%; height: 360px;
+      perspective: 1300px; -webkit-perspective: 1300px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; border-radius: 26px;
+    }
+    .carousel-ring {
+      width: 266px; height: 320px; position: relative;
+      transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .topic-3d-card {
+      position: absolute; inset: 0; border-radius: 26px;
+      padding: 20px 18px 18px; color: #fff;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid rgba(255,255,255,0.34); box-shadow: var(--shadow-3d);
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      cursor: pointer; transition: opacity 0.4s ease, filter 0.4s ease;
+    }
+    .topic-3d-card.is-far { opacity: 0; pointer-events: none; }
+    .topic-3d-card.is-back { opacity: 0.28; filter: brightness(0.75); }
+    .topic-3d-card.is-side { opacity: 0.78; filter: brightness(0.92); }
+    .topic-3d-card.is-front { opacity: 1; filter: none; box-shadow: 0 30px 64px -16px rgba(0,0,0,0.78), 0 0 0 2px rgba(255,255,255,0.38); }
+
+    .topic-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .topic-badge-num { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.24); font-size: 0.74rem; font-weight: 800; }
+    .topic-emoji-big { width: 56px; height: 56px; border-radius: 17px; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center; font-size: 1.85rem; margin: 10px 0 8px; }
+    .topic-3d-card h4 { font-size: 1.06rem; font-weight: 800; line-height: 1.24; margin-bottom: 6px; }
+    .topic-3d-card .topic-sub { font-size: 0.79rem; color: rgba(255,255,255,0.9); }
+
+    .mini-bar-track { height: 8px; border-radius: 999px; background: rgba(0,0,0,0.26); overflow: hidden; margin: 10px 0 6px; }
+    .mini-bar-fill { height: 100%; border-radius: 999px; background: #fff; transition: width 0.5s ease; }
+    .mini-bar-meta { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; }
+    .topic-start-pill { margin-top: 10px; width: 100%; text-align: center; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,0.95); color: #0f172a; font-size: 0.85rem; font-weight: 800; }
+
+    .carousel-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; }
+    .ctrl-arrow {
+      appearance: none; width: 48px; height: 48px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12);
+      color: #fff; font-size: 1.35rem; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s ease; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .ctrl-arrow:hover { background: rgba(255,255,255,0.24); transform: scale(1.08); }
+    .ctrl-arrow:active { transform: scale(0.94); }
+    .ctrl-counter { min-width: 138px; text-align: center; font-size: 0.9rem; font-weight: 800; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid var(--border); }
+
+    /* Grid Pantas 11 Topik */
+    .topic-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-top: 24px; }
+    .topic-tile {
+      border: 1px solid var(--border); background: rgba(15,23,42,0.56);
+      border-radius: 20px; padding: 14px; color: #fff; text-align: left; font-family: inherit;
+      cursor: pointer; display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .topic-tile:hover { transform: translateY(-4px); background: rgba(255,255,255,0.11); border-color: rgba(255,255,255,0.34); }
+    .topic-tile-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .tile-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+    .topic-tile h4 { font-size: 0.9rem; font-weight: 800; line-height: 1.26; }
+    .topic-tile small { color: var(--text-muted); font-size: 0.76rem; font-weight: 600; }
+
+    /* =====================================================
+       KUIZ FLASHCARD 3D INTERAKTIF
+       ===================================================== */
+    .quiz-top-panel {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 16px; border-radius: 20px;
+      background: rgba(15,23,42,0.58); border: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .topic-select-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 100%; }
+    .topic-select {
+      appearance: none; -webkit-appearance: none;
+      padding: 10px 36px 10px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background-color: #1e293b;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+      color: #fff; font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+      max-width: min(82vw, 440px);
+    }
+
+    .quiz-workspace { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(260px, 0.85fr); gap: 20px; align-items: start; }
+
+    .q-dots-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }
+    .q-dot {
+      appearance: none; width: 32px; height: 32px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.08);
+      color: var(--text-light); font-family: inherit; font-size: 0.78rem; font-weight: 800;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .q-dot:hover { background: rgba(255,255,255,0.18); transform: translateY(-1px); }
+    .q-dot.correct { background: rgba(16,185,129,0.88); border-color: #6ee7b7; color: #fff; }
+    .q-dot.wrong { background: rgba(244,63,94,0.88); border-color: #fda4af; color: #fff; }
+    .q-dot.active { box-shadow: 0 0 0 3px #fff, 0 8px 18px rgba(0,0,0,0.4); transform: scale(1.1); }
+
+    .flash-stage { position: relative; width: 100%; padding: 8px 0; touch-action: pan-y; }
+    .flash-viewport {
+      width: 100%; height: 558px;
+      perspective: 1500px; -webkit-perspective: 1500px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; border-radius: 26px;
+    }
+    .flash-ring {
+      width: min(92vw, 500px); height: 530px; position: relative;
+      transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flash-slot { position: absolute; inset: 0; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: opacity 0.35s ease; }
+    .flash-slot.hidden-far { opacity: 0; pointer-events: none; visibility: hidden; }
+    .flash-slot.side-card { opacity: 0.36; pointer-events: none; }
+    .flash-slot.active-card { opacity: 1; pointer-events: auto; }
+
+    .flipper {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+      transition: transform 0.66s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flipper.is-flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute; inset: 0; border-radius: 28px;
+      background: var(--card-bg); color: var(--card-text);
+      padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      box-shadow: var(--shadow-3d); border: 3px solid rgba(255,255,255,0.92);
+      overflow-y: auto;
+    }
+    .card-face.front { transform: rotateY(0deg); pointer-events: auto; }
+    .flipper.is-flipped .card-face.front { pointer-events: none; }
+    .card-face.back { transform: rotateY(180deg); pointer-events: none; background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); }
+    .flipper.is-flipped .card-face.back { pointer-events: auto; }
+
+    .card-color-bar { position: absolute; top: 0; left: 0; right: 0; height: 8px; border-radius: 26px 26px 0 0; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; margin-bottom: 8px; }
+    .q-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; color: #fff; }
+    .card-mini-actions { display: flex; align-items: center; gap: 6px; }
+    .chip-btn {
+      appearance: none; border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155;
+      border-radius: 999px; padding: 5px 10px; font-family: inherit; font-size: 0.74rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.16s ease;
+    }
+    .chip-btn:hover { background: #e2e8f0; color: #0f172a; }
+
+    .visual-stage {
+      width: 100%; height: 150px; border-radius: 18px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 12px; overflow: hidden; flex-shrink: 0;
+    }
+    .visual-stage svg { max-width: 100%; max-height: 142px; display: block; }
+
+    .question-text {
+      font-size: clamp(0.98rem, 2.15vw, 1.13rem); font-weight: 800; color: #0f172a;
+      line-height: 1.38; text-align: center; margin-bottom: 10px; padding: 0 4px;
+    }
+
+    .hint-box {
+      display: none; margin: 0 0 10px; padding: 9px 12px; border-radius: 12px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; color: #78350f;
+      font-size: 0.8rem; font-weight: 600; line-height: 1.35;
+    }
+    .hint-box.show { display: block; animation: fadeUp 0.25s ease; }
+
+    .choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; }
+    .choice-btn {
+      appearance: none; border: 2px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+      border-radius: 18px; padding: 12px 10px; font-family: inherit; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      min-height: 88px; text-align: center;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .choice-btn:hover { border-color: var(--indigo); background: #eef2ff; transform: translateY(-3px); box-shadow: 0 10px 20px -10px rgba(99,102,241,0.5); }
+    .choice-letter { width: 34px; height: 34px; border-radius: 11px; background: #1e293b; color: #fff; font-size: 1rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .choice-val { font-size: clamp(0.88rem, 2vw, 1rem); font-weight: 800; line-height: 1.25; }
+    .choice-btn.selected-correct { background: var(--green-soft); border-color: var(--green); }
+    .choice-btn.selected-correct .choice-letter { background: var(--green-dark); }
+    .choice-btn.selected-wrong { background: var(--red-soft); border-color: var(--red); }
+    .choice-btn.selected-wrong .choice-letter { background: var(--red-dark); }
+
+    .flip-prompt-row { display: flex; justify-content: center; margin-top: 9px; }
+
+    /* Muka Belakang */
+    .result-banner { border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; margin: 6px 0 11px; }
+    .result-banner.is-correct { background: var(--green-soft); border: 2px solid var(--green); color: #064e3b; }
+    .result-banner.is-wrong { background: var(--red-soft); border: 2px solid var(--red); color: #881337; }
+    .result-banner.is-neutral { background: #e0e7ff; border: 2px solid #6366f1; color: #312e81; }
+    .result-emoji { font-size: 1.95rem; line-height: 1; flex-shrink: 0; }
+    .result-banner h4 { font-size: 1.02rem; font-weight: 800; line-height: 1.2; }
+    .result-banner p { font-size: 0.82rem; font-weight: 700; margin-top: 2px; }
+
+    .answer-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 11px 14px; margin-bottom: 10px; }
+    .answer-box-title { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 3px; }
+    .answer-final { font-size: 1.04rem; font-weight: 800; color: #047857; }
+
+    .steps-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 11px 14px; margin-bottom: 10px; }
+    .steps-box h5 { font-size: 0.84rem; font-weight: 800; color: #1e3a8a; margin-bottom: 7px; }
+    .steps-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .steps-list li { font-size: 0.84rem; color: #1e293b; font-weight: 600; display: flex; align-items: flex-start; gap: 8px; line-height: 1.36; }
+    .step-num { width: 20px; height: 20px; border-radius: 50%; background: #3b82f6; color: #fff; font-size: 0.72rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+
+    .note-tip { background: var(--amber-soft); border: 1px solid #fcd34d; border-radius: 14px; padding: 9px 12px; font-size: 0.79rem; color: #78350f; font-weight: 700; margin-bottom: 11px; }
+    .back-actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; margin-top: auto; }
+    .back-btn { appearance: none; border: none; border-radius: 14px; padding: 11px 12px; font-family: inherit; font-size: 0.85rem; font-weight: 800; cursor: pointer; transition: transform 0.16s ease; }
+    .back-btn:hover { transform: translateY(-2px); }
+    .back-btn.flip-back { background: #e2e8f0; color: #0f172a; }
+    .back-btn.next-q { background: linear-gradient(135deg, #6366f1, #0ea5e9); color: #fff; }
+
+    /* Panel Sisi */
+    .quiz-side-panel { display: flex; flex-direction: column; gap: 14px; }
+    .glass-card {
+      padding: 18px; border-radius: 24px;
+      background: rgba(15,23,42,0.6);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border); box-shadow: var(--shadow-soft);
+    }
+    .glass-card h4 { font-size: 0.98rem; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .side-donut-center { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .side-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+    .mini-stat-box { padding: 9px 6px; border-radius: 14px; text-align: center; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
+    .mini-stat-box strong { display: block; font-size: 1.15rem; font-weight: 800; }
+    .mini-stat-box span { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+    .topic-note-preview { font-size: 0.83rem; color: var(--text-muted); line-height: 1.48; }
+    .topic-note-preview ul { padding-left: 18px; margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
+
+    .finish-toast {
+      display: none; margin-top: 14px; padding: 16px 18px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.26), rgba(14,165,233,0.24));
+      border: 1px solid rgba(110,231,183,0.45);
+      align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .finish-toast.show { display: flex; animation: fadeUp 0.35s ease; }
+
+    /* Nota & Graf Donat */
+    .notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .note-card {
+      border-radius: 24px; padding: 20px;
+      background: rgba(15,23,42,0.62); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-soft);
+    }
+    .note-card-head { display: flex; align-items: center; gap: 12px; }
+    .note-badge { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+    .note-card h4 { font-size: 1.02rem; font-weight: 800; }
+    .note-card .note-kssr { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+    .formula-box { padding: 11px 13px; border-radius: 14px; background: rgba(255,255,255,0.08); border-left: 4px solid #38bdf8; font-size: 0.85rem; color: #f8fafc; font-weight: 700; line-height: 1.45; }
+    .note-bullets { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; color: #e2e8f0; }
+    .note-bullets li { padding-left: 18px; position: relative; }
+    .note-bullets li::before { content: "✦"; position: absolute; left: 0; color: #fbbf24; font-size: 0.8rem; }
+
+    .analytics-top { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; margin-bottom: 20px; }
+    .donut-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .topic-donut-card {
+      border-radius: 22px; padding: 15px 13px;
+      background: rgba(15,23,42,0.6); border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 9px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .topic-donut-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.34); }
+    .topic-donut-card h5 { font-size: 0.84rem; font-weight: 800; min-height: 2.6em; display: flex; align-items: center; justify-content: center; line-height: 1.25; }
+    .donut-counts { display: flex; gap: 10px; font-size: 0.76rem; font-weight: 700; }
+
+    .review-list { display: grid; gap: 10px; margin-top: 12px; }
+    .review-item {
+      padding: 13px 15px; border-radius: 16px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .review-item h6 { font-size: 0.88rem; font-weight: 800; margin-bottom: 3px; }
+    .review-item p { font-size: 0.81rem; color: var(--text-muted); }
+
+    .dl-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .footer-note { margin-top: 32px; text-align: center; color: rgba(203,213,225,0.78); font-size: 0.8rem; }
+
+    @media (max-width: 1040px) {
+      .hero-banner, .quiz-workspace, .analytics-top, .notes-grid { grid-template-columns: 1fr; }
+      .topic-grid, .donut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .app-shell { padding: 10px 12px 54px; }
+      .nav-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .nav-tab { font-size: 0.82rem; padding: 10px 8px; }
+      .carousel-viewport { height: 342px; }
+      .carousel-ring { width: 236px; height: 300px; }
+      .flash-viewport { height: 576px; }
+      .flash-ring { width: min(94vw, 392px); height: 550px; }
+      .card-face { padding: 15px 14px; }
+      .visual-stage { height: 132px; }
+      .choice-btn { min-height: 78px; padding: 10px 8px; }
+      .hero-donut-box { flex-direction: column; text-align: center; }
+    }
+    @media (max-width: 420px) {
+      .topic-grid, .donut-grid, .back-actions { grid-template-columns: 1fr; }
+      .choices-grid { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- BAR ATAS -->
+    <header class="topbar">
+      <div class="brand" onclick="switchView('home')" role="button" tabindex="0">
+        <svg class="brand-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="gT4" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#6366F1"/><stop offset="1" stop-color="#14B8A6"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="18" fill="url(#gT4)"/>
+          <path d="M12 46 Q32 4 52 46" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <circle cx="32" cy="25" r="4.5" fill="#fde047"/>
+          <text x="32" y="53" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">T4</text>
+        </svg>
+        <div>
+          <h1>Kuiz 3D Matematik Tingkatan 4</h1>
+          <p>11 Topik KSSM • 210 Soalan Bernota • Flashcard Interaktif</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="stat-pill" title="Jumlah jawapan betul dan salah">
+          <span class="stat-dot" style="background: var(--green);"></span>
+          <span id="hdr-correct">0</span>
+          <span style="opacity:.4">|</span>
+          <span class="stat-dot" style="background: var(--red);"></span>
+          <span id="hdr-wrong">0</span>
+          <span style="opacity:.4">|</span>
+          <span id="hdr-progress">0/210</span>
+        </div>
+
+        <button id="btn-sound" class="icon-btn active" type="button" onclick="toggleSound()">🔊 <span>Audio</span></button>
+        <button class="icon-btn" type="button" onclick="downloadSelfApp()">⬇️ <span>Muat Turun</span></button>
+      </div>
+    </header>
+
+    <!-- TAB NAVIGASI -->
+    <nav class="nav-tabs" aria-label="Menu Utama">
+      <button class="nav-tab active" data-view="home" onclick="switchView('home')">🏠 Karousel Topik</button>
+      <button class="nav-tab" data-view="quiz" onclick="switchView('quiz')">🎮 Kuiz Flashcard 3D</button>
+      <button class="nav-tab" data-view="notes" onclick="switchView('notes')">📘 Nota Ringkas</button>
+      <button class="nav-tab" data-view="stats" onclick="switchView('stats')">📊 Graf Donat & Skor</button>
+    </nav>
+
+    <!-- PAPARAN 1: LAMAN UTAMA -->
+    <section id="view-home" class="view-section active">
+      <div class="hero-banner">
+        <div>
+          <h2>Kuasai Matematik Tingkatan 4 (SPM) Dalam 3D Interaktif! ⚡</h2>
+          <p>
+            Merangkumi <strong>11 topik lengkap</strong> dengan <strong>210 soalan bernota</strong> (10 topik × 20 soalan + Pengurusan Data 10 soalan).
+            Putar kad <strong>3D carousel</strong>, pilih <strong>A atau B</strong>, semak <strong>langkah penyelesaian terperinci</strong>,
+            dan pantau penguasaan dengan <strong>graf donat</strong>!
+          </p>
+          <div class="hero-cta-row">
+            <button class="btn-primary" type="button" onclick="openTopicQuiz(topics[topicCarouselIndex].id)">▶️ Mula Topik Pilihan</button>
+            <button class="btn-secondary" type="button" onclick="switchView('notes')">📘 Nota & Rumus</button>
+            <button class="btn-secondary" type="button" onclick="switchView('stats')">📊 Graf Donat</button>
+          </div>
+        </div>
+        <div class="hero-donut-box">
+          <div id="hero-donut-container"></div>
+          <div class="legend-list" id="hero-donut-legend"></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3>🎠 Karousel Topik 3D (11 Topik • 210 Soalan)</h3>
+        <span class="section-hint">Leret, guna kekunci ← / →, atau klik kad depan untuk mula</span>
+      </div>
+
+      <div class="carousel-shell" id="topic-carousel-shell">
+        <div class="carousel-viewport">
+          <div class="carousel-ring" id="topic-carousel-ring"></div>
+        </div>
+        <div class="carousel-controls">
+          <button class="ctrl-arrow" type="button" onclick="rotateTopicCarousel(-1)" aria-label="Topik sebelumnya">‹</button>
+          <div class="ctrl-counter" id="topic-carousel-counter">Topik 1 / 11</div>
+          <button class="ctrl-arrow" type="button" onclick="rotateTopicCarousel(1)" aria-label="Topik seterusnya">›</button>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:26px;">
+        <h3>🗂️ Semua Topik Pantas</h3>
+        <span class="section-hint">Klik mana-mana topik untuk terus ke flashcard 3D</span>
+      </div>
+      <div class="topic-grid" id="quick-topic-grid"></div>
+    </section>
+
+    <!-- PAPARAN 2: KUIZ FLASHCARD 3D -->
+    <section id="view-quiz" class="view-section">
+      <div class="quiz-top-panel">
+        <div class="topic-select-wrap">
+          <label for="quiz-topic-select" style="font-size:0.86rem;font-weight:800;">Topik:</label>
+          <select id="quiz-topic-select" class="topic-select" onchange="openTopicQuiz(this.value)"></select>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button class="icon-btn" type="button" onclick="flipActiveCard()">🔄 Pusing Kad</button>
+          <button class="icon-btn" type="button" onclick="resetCurrentTopic()">♻️ Ulang Topik</button>
+          <button class="icon-btn" type="button" onclick="switchView('notes')">📘 Nota</button>
+        </div>
+      </div>
+
+      <div class="quiz-workspace">
+        <div>
+          <div class="q-dots-bar" id="q-dots-bar"></div>
+          <div class="flash-stage" id="flash-stage">
+            <div class="flash-viewport">
+              <div class="flash-ring" id="flash-ring"></div>
+            </div>
+          </div>
+          <div class="carousel-controls">
+            <button class="ctrl-arrow" type="button" onclick="moveQuestion(-1)" aria-label="Soalan sebelumnya">‹</button>
+            <div class="ctrl-counter" id="q-counter">Soalan 1 / 20</div>
+            <button class="ctrl-arrow" type="button" onclick="moveQuestion(1)" aria-label="Soalan seterusnya">›</button>
+          </div>
+          <p style="text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:8px;">
+            💡 Kekunci pantas: <strong>A</strong> / <strong>B</strong> jawab • <strong>←</strong> / <strong>→</strong> tukar kad • <strong>Space</strong> pusing kad
+          </p>
+
+          <div class="finish-toast" id="finish-toast">
+            <div>
+              <h4 id="finish-title" style="font-size:1.05rem;font-weight:800;">🎉 Tahniah! Topik selesai!</h4>
+              <p id="finish-sub" style="font-size:0.86rem;color:#e2e8f0;"></p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-primary" type="button" onclick="goNextTopic()">➡️ Topik Seterusnya</button>
+              <button class="btn-secondary" type="button" onclick="switchView('stats')">📊 Semua Graf Donat</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="quiz-side-panel">
+          <div class="glass-card">
+            <h4>🍩 Graf Donat Topik Ini</h4>
+            <div class="side-donut-center">
+              <div id="topic-donut-container"></div>
+              <div class="side-stats-row">
+                <div class="mini-stat-box"><strong id="side-correct" style="color:#34d399;">0</strong><span>Betul</span></div>
+                <div class="mini-stat-box"><strong id="side-wrong" style="color:#fb7185;">0</strong><span>Salah</span></div>
+                <div class="mini-stat-box"><strong id="side-left" style="color:#cbd5e1;">20</strong><span>Belum</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="glass-card">
+            <h4>📝 Nota & Rumus Pantas</h4>
+            <div class="topic-note-preview" id="side-topic-notes"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PAPARAN 3: NOTA RINGKAS -->
+    <section id="view-notes" class="view-section">
+      <div class="section-head">
+        <h3>📘 Nota Ringkas & Rumus Matematik Tingkatan 4 (KSSM)</h3>
+        <button class="btn-secondary" type="button" onclick="downloadNotesReport()">⬇️ Muat Turun Nota (.html)</button>
+      </div>
+      <div class="notes-grid" id="notes-grid"></div>
+    </section>
+
+    <!-- PAPARAN 4: GRAF DONAT & KEPUTUSAN -->
+    <section id="view-stats" class="view-section">
+      <div class="analytics-top">
+        <div class="glass-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
+          <h4>🍩 Prestasi Keseluruhan (210 Soalan)</h4>
+          <div id="overall-donut-big"></div>
+          <div class="legend-list" id="overall-donut-legend" style="flex-direction:row;flex-wrap:wrap;justify-content:center;gap:14px;"></div>
+        </div>
+
+        <div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+          <div>
+            <h4>🏆 Ringkasan Pencapaian & Muat Turun</h4>
+            <p id="overall-summary-text" style="font-size:0.93rem;color:var(--text-muted);line-height:1.55;">
+              Mula jawab soalan untuk melihat analisis prestasi mengikut topik dan senarai ulang kaji.
+            </p>
+            <div class="side-stats-row" style="margin-top:14px;">
+              <div class="mini-stat-box"><strong id="stat-total-correct" style="color:#34d399;">0</strong><span>Jumlah Betul</span></div>
+              <div class="mini-stat-box"><strong id="stat-total-wrong" style="color:#fb7185;">0</strong><span>Jumlah Salah</span></div>
+              <div class="mini-stat-box"><strong id="stat-total-left" style="color:#cbd5e1;">210</strong><span>Belum Dijawab</span></div>
+            </div>
+          </div>
+          <div class="dl-bar">
+            <button class="btn-primary" type="button" onclick="downloadResultsReport()">📄 Muat Turun Laporan (.html)</button>
+            <button class="btn-secondary" type="button" onclick="downloadSelfApp()">💾 Muat Turun Aplikasi (index.html)</button>
+            <button class="btn-secondary" type="button" onclick="resetAllProgress()" style="border-color:rgba(244,63,94,0.45);color:#fecdd3;">🗑️ Set Semula Semua</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3>📊 Graf Donat Mengikut Topik (11 Topik)</h3>
+        <span class="section-hint">Klik Ulang Kaji pada mana-mana kad topik</span>
+      </div>
+      <div class="donut-grid" id="topic-donuts-grid"></div>
+
+      <div class="glass-card" style="margin-top:22px;">
+        <h4>🔎 Senarai Soalan Untuk Diulang Kaji (Jawapan Salah)</h4>
+        <div id="mistakes-review"></div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      Kuiz 3D Matematik Tingkatan 4 (KSSM) • 210 Soalan • 100% HTML5, CSS3, JavaScript Tulen, SVG &amp; Web Audio API • Sedia untuk GitHub Pages
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. ENJIN AUDIO (WEB AUDIO API)
+       ===================================================================== */
+    const SoundFX = (() => {
+      let ctx = null, enabled = true;
+      function ensure() {
+        if (!enabled) return null;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!ctx) ctx = new AC();
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function tone(f, dur, type="sine", vol=0.13, delay=0, endF=null) {
+        const c = ensure(); if (!c) return;
+        const t = c.currentTime + delay;
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(f, t);
+        if (endF !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endF), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      }
+      return {
+        toggle() { enabled = !enabled; if (enabled) this.click(); return enabled; },
+        click() { tone(590, 0.06, "triangle", 0.08, 0, 740); },
+        slide() { tone(300, 0.1, "sine", 0.06, 0, 460); },
+        flip() { tone(430, 0.08, "triangle", 0.08, 0, 260); },
+        correct() {
+          tone(523.25, 0.12, "triangle", 0.15, 0);
+          tone(659.25, 0.12, "triangle", 0.15, 0.08);
+          tone(783.99, 0.2, "triangle", 0.16, 0.16);
+          tone(1046.5, 0.3, "sine", 0.14, 0.24);
+        },
+        wrong() {
+          tone(300, 0.14, "sawtooth", 0.07, 0, 240);
+          tone(215, 0.22, "triangle", 0.11, 0.11, 165);
+        },
+        fanfare() {
+          [523.25,659.25,783.99,1046.5,783.99,1046.5].forEach((f,i)=>tone(f,i===5?0.45:0.14,"triangle",0.15,[0,0.1,0.2,0.3,0.44,0.56][i]));
+        }
+      };
+    })();
+
+    function speakText(text) {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text.replace(/<[^>]*>/g, ""));
+        u.lang = "ms-MY"; u.rate = 0.96;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       2. BANK DATA: 11 TOPIK (210 SOALAN LENGKAP MATEMATIK TINGKATAN 4)
+       Format padat: [soalan, pilBetul, pilSalah, hint, [langkah...], nota, visual]
+       (Pilihan A/B diseimbangkan secara deterministik ~50/50 semasa muat!)
+       ===================================================================== */
+    const rawTopics = [
+      {
+        id: "kuadratik",
+        title: "Fungsi & Persamaan Kuadratik dalam Satu Pemboleh Ubah",
+        shortTitle: "Fungsi Kuadratik",
+        emoji: "📈",
+        grad: "linear-gradient(135deg, #6366f1 0%, #4338ca 100%)",
+        color: "#6366f1",
+        formula: "f(x) = ax² + bx + c (a ≠ 0) | Paksi simetri: x = −b / 2a | Pintasan-y = c",
+        notes: [
+          "a > 0 menghasilkan graf bentuk ∪ (titik minimum); a < 0 menghasilkan bentuk ∩ (titik maksimum).",
+          "Nilai |a| semakin besar → graf semakin sempit.",
+          "Pintasan-y sentiasa sama dengan nilai c (apabila x = 0).",
+          "Punca persamaan kuadratik ialah nilai x apabila f(x) = 0 (pintasan-x)."
+        ],
+        qs: [
+          ["Antara berikut, yang manakah ungkapan kuadratik dalam satu pemboleh ubah?", "2x² − 5x + 1", "3x³ + 2x", "Kuasa tertinggi pemboleh ubah mestilah tepat 2.", ["Semak kuasa tertinggi x bagi kedua-dua pilihan.", "2x² − 5x + 1 mempunyai kuasa tertinggi 2 dan satu pemboleh ubah x."], "Ungkapan kuadratik berbentuk ax² + bx + c dengan a ≠ 0.", {t:"parabola", up:true, lbl:"ax²+bx+c"}],
+          ["Bagi f(x) = −2x² + 4x − 3, apakah bentuk grafnya?", "Berbentuk ∩ (maksimum)", "Berbentuk ∪ (minimum)", "Lihat tanda pekali a di hadapan x².", ["Nilai a = −2, iaitu a < 0.", "Apabila a < 0, lengkung terbuka ke bawah (∩)."], "a > 0 → ∪ (min) | a < 0 → ∩ (maks).", {t:"parabola", up:false, lbl:"a = −2 < 0"}],
+          ["Pintasan-y bagi f(x) = x² − 6x + 8 ialah:", "8", "−6", "Gantikan x = 0 ke dalam fungsi.", ["f(0) = 0² − 6(0) + 8.", "Hasilnya ialah 8 (nilai pemalar c)."], "Pintasan-y bagi ax²+bx+c ialah c.", {t:"parabola", up:true, lbl:"c = 8"}],
+          ["Cari persamaan paksi simetri bagi f(x) = x² − 4x + 3.", "x = 2", "x = −2", "Gunakan rumus x = −b / 2a.", ["a = 1, b = −4.", "x = −(−4) / (2×1) = 4/2 = 2."], "Paksi simetri membahagi parabola kepada dua bahagian sama.", {t:"parabola", up:true, lbl:"x = −b/2a"}],
+          ["Hitung nilai f(3) bagi f(x) = 2x² − x + 1.", "16", "14", "Gantikan setiap x dengan 3.", ["f(3) = 2(3)² − 3 + 1.", "= 2(9) − 3 + 1 = 18 − 3 + 1 = 16."], "Ganti nilai x dengan teliti mengikut tertib operasi.", {t:"numCard", top:"Nilai Fungsi", main:"f(3)", sub:"2x² − x + 1"}],
+          ["Punca-punca bagi (x − 3)(x + 5) = 0 ialah:", "x = 3, −5", "x = −3, 5", "Samakan setiap kurungan dengan 0.", ["x − 3 = 0 ⇒ x = 3.", "x + 5 = 0 ⇒ x = −5."], "Jika AB = 0, maka A = 0 atau B = 0.", {t:"numCard", top:"Punca Kuadratik", main:"(x−3)(x+5)=0", sub:"Samakan dengan 0"}],
+          ["Selesaikan persamaan kuadratik x² − 9 = 0.", "x = 3, −3", "x = 3 sahaja", "Faktorkan beza dua kuasa dua: (x−3)(x+3)=0.", ["x² = 9 ⇒ x = ±√9.", "Puncanya ialah x = 3 dan x = −3."], "Persamaan x² = k (k>0) ada dua punca ±√k.", {t:"parabola", up:true, lbl:"x² − 9 = 0"}],
+          ["Jika x = 2 ialah punca bagi x² − kx + 6 = 0, cari nilai k.", "k = 5", "k = 3", "Gantikan x = 2 ke dalam persamaan.", ["2² − k(2) + 6 = 0.", "4 − 2k + 6 = 0 ⇒ 2k = 10 ⇒ k = 5."], "Punca sentiasa memuaskan persamaan kuadratik (= 0).", {t:"numCard", top:"Cari Pekali k", main:"x = 2", sub:"x² − kx + 6 = 0"}],
+          ["Nilai minimum bagi f(x) = x² + 4x + 7 ialah:", "3", "7", "Cari paksi simetri x = −b/2a dahulu.", ["x = −4 / (2×1) = −2.", "f(−2) = (−2)² + 4(−2) + 7 = 4 − 8 + 7 = 3."], "Nilai minimum berlaku pada paksi simetri.", {t:"parabola", up:true, lbl:"Titik Min"}],
+          ["Pintasan-x bagi f(x) = x² − 5x + 6 ialah:", "2 dan 3", "−2 dan −3", "Faktorkan x² − 5x + 6 = 0.", ["(x − 2)(x − 3) = 0.", "Maka x = 2 dan x = 3."], "Pintasan-x diperoleh apabila y = 0.", {t:"parabola", up:true, lbl:"(x−2)(x−3)=0"}],
+          ["Tulis x(x + 4) = 5 dalam bentuk am.", "x² + 4x − 5 = 0", "x² + 4x + 5 = 0", "Kembangkan kurungan dan pindahkan 5 ke kiri.", ["x² + 4x = 5.", "Tolak 5 di kedua-dua belah: x² + 4x − 5 = 0."], "Bentuk am mesti berakhir dengan '= 0'.", {t:"numCard", top:"Bentuk Am", main:"x(x+4) = 5", sub:"ax² + bx + c = 0"}],
+          ["Paksi simetri bagi f(x) = −x² + 6x − 5 ialah:", "x = 3", "x = −3", "Gunakan x = −b/2a dengan a = −1, b = 6.", ["x = −6 / (2×(−1)).", "x = −6 / −2 = 3."], "Hati-hati dengan tanda negatif pada a!", {t:"parabola", up:false, lbl:"a = −1, b = 6"}],
+          ["Adakah y = 2/x² + 3 suatu fungsi kuadratik?", "Bukan", "Ya", "Tulis 2/x² sebagai 2x⁻².", ["Kuasa pemboleh ubah x ialah −2, bukan nombor bulat positif.", "Jadi ia bukan fungsi kuadratik."], "Kuasa x dalam fungsi kuadratik mesti 2, 1 atau 0 sahaja.", {t:"compare", left:"2/x²+3", right:"2x²+3", label:"Fungsi Kuadratik?"}],
+          ["Koordinat titik maksimum bagi f(x) = −x² + 2x + 8 ialah:", "(1, 9)", "(−1, 5)", "Cari x = −b/2a kemudian f(x).", ["x = −2 / (2(−1)) = 1.", "f(1) = −(1)² + 2(1) + 8 = 9 → (1, 9)."], "Titik maksimum ialah (paksi simetri, nilai maksimum).", {t:"parabola", up:false, lbl:"Titik Maks"}],
+          ["Lebar segi empat tepat ialah x cm, panjang (x+3) cm, luas 28 cm². Nilai x?", "4 cm", "7 cm", "Bentuk persamaan x(x+3) = 28.", ["x² + 3x − 28 = 0 ⇒ (x + 7)(x − 4) = 0.", "x = 4 atau x = −7. Ambil positif: x = 4 cm."], "Ukuran panjang mesti bernilai positif.", {t:"numCard", top:"Masalah Luas", main:"x(x+3) = 28", sub:"x > 0"}],
+          ["Dalam fungsi f(x) = 3x² − 12x + 5, nilai b ialah:", "−12", "12", "Sertakan tanda operasi di hadapan 12x.", ["Bandingkan dengan ax² + bx + c.", "a = 3, b = −12, c = 5."], "Sentiasa ambil tanda (+ / −) bersama pekali.", {t:"numCard", top:"Pekali Kuadratik", main:"3x² − 12x + 5", sub:"Cari nilai b"}],
+          ["Bagi f(x) = ax² (a > 0), jika nilai a semakin besar, lengkung graf menjadi:", "Lebih sempit", "Lebih lebar", "Bandingkan y = x² dengan y = 4x².", ["Apabila a besar, nilai y naik lebih cepat.", "Graf melengkung lebih curam / sempit."], "Semakin besar |a|, semakin sempit parabola.", {t:"parabola", up:true, lbl:"|a| ↑ → Sempit"}],
+          ["Selesaikan persamaan 2x² − 8x = 0.", "x = 0, 4", "x = 2, 4", "Faktorkan faktor sepunya 2x.", ["2x(x − 4) = 0.", "2x = 0 ⇒ x = 0; x − 4 = 0 ⇒ x = 4."], "Jangan bahagi kedua-dua belah dengan x (hilang punca x=0!).", {t:"numCard", top:"Pemfaktoran", main:"2x² − 8x = 0", sub:"Faktor 2x"}],
+          ["Punca bagi persamaan x² − 6x + 9 = 0 ialah:", "x = 3 (punca sama)", "x = 3, −3", "Perhatikan ini ialah kuasa dua sempurna (x − 3)².", ["(x − 3)(x − 3) = 0.", "Satu nilai punca yang berulang: x = 3."], "Graf menyentuh paksi-x pada satu titik sahaja.", {t:"parabola", up:true, lbl:"(x−3)² = 0"}],
+          ["Graf f(x) = x² + c melalui titik (2, 9). Cari nilai c.", "5", "7", "Gantikan x = 2 dan f(x) = 9.", ["9 = 2² + c ⇒ 9 = 4 + c.", "c = 9 − 4 = 5."], "Titik pada graf sentiasa memuaskan persamaan fungsi.", {t:"numCard", top:"Gantian Titik", main:"(2, 9)", sub:"f(x) = x² + c"}]
+        ]
+      },
+      {
+        id: "asas",
+        title: "Asas Nombor",
+        shortTitle: "Asas Nombor",
+        emoji: "💻",
+        grad: "linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)",
+        color: "#0ea5e9",
+        formula: "Digit sah dalam asas n: 0 hingga (n − 1) | Nilai tempat: ..., n², n¹, n⁰",
+        notes: [
+          "Asas n ke asas 10: darab setiap digit dengan nilai tempat (n^k) dan jumlahkan.",
+          "Asas 10 ke asas n: bahagi berulang dengan n dan baca baki dari bawah ke atas.",
+          "Asas 2 ↔ Asas 8: kumpulkan 3 digit binari bagi setiap 1 digit oktal.",
+          "Operasi + / − boleh diselesaikan dengan menukar kepada asas 10 dahulu atau secara terus."
+        ],
+        qs: [
+          ["Digit yang dibenarkan dalam nombor asas 5 ialah:", "0, 1, 2, 3, 4", "0, 1, 2, 3, 4, 5", "Digit sentiasa kurang daripada nilai asas.", ["Untuk asas n, digit bermula 0 hingga n − 1.", "Bagi asas 5: 0, 1, 2, 3, 4."], "Digit 5 tidak wujud dalam sistem asas 5.", {t:"numBase", val:"( ? )₅", sub:"Digit sah 0–4"}],
+          ["Apakah nilai tempat bagi digit 3 dalam 2341₅?", "5² (25)", "5³ (125)", "Kira dari kanan bermula 5⁰, 5¹, 5²...", ["1 → 5⁰, 4 → 5¹, 3 → 5², 2 → 5³.", "Maka nilai tempat digit 3 ialah 5² = 25."], "Nilai tempat bermula dengan kuasa 0 dari kanan.", {t:"numBase", val:"2 3 4 1₅", sub:"Nilai tempat 3"}],
+          ["Nilai digit bagi digit 4 dalam 142₆ ialah:", "24", "144", "Darab digit dengan nilai tempatnya.", ["Nilai tempat 4 ialah 6¹ = 6.", "Nilai digit = 4 × 6 = 24."], "Nilai digit = Digit × Nilai tempat.", {t:"numBase", val:"1 4 2₆", sub:"4 × 6¹"}],
+          ["Tukarkan 1011₂ kepada asas 10.", "11₁₀", "13₁₀", "Nilai tempat asas 2 ialah 8, 4, 2, 1.", ["(1×8) + (0×4) + (1×2) + (1×1).", "= 8 + 0 + 2 + 1 = 11₁₀."], "Tambahkan kuasa 2 bagi digit '1' sahaja.", {t:"numBase", val:"1011₂", sub:"→ Asas 10"}],
+          ["Tukarkan 13₁₀ kepada asas 2.", "1101₂", "1011₂", "Bahagi 13 berulang kali dengan 2.", ["13÷2=6 baki 1; 6÷2=3 baki 0; 3÷2=1 baki 1; 1÷2=0 baki 1.", "Baca dari bawah: 1101₂."], "Semak: 8 + 4 + 0 + 1 = 13 ✔", {t:"numBase", val:"13₁₀", sub:"→ Asas 2"}],
+          ["Tukarkan 24₅ kepada asas 10.", "14₁₀", "12₁₀", "Guna nilai tempat 5¹ dan 5⁰.", ["(2×5) + (4×1) = 10 + 4 = 14₁₀."], "Darab digit dengan kuasa asas masing-masing.", {t:"numBase", val:"24₅", sub:"→ Asas 10"}],
+          ["Tukarkan 25₁₀ kepada asas 8.", "31₈", "27₈", "Bahagi 25 dengan 8.", ["25 ÷ 8 = 3 baki 1.", "3 ÷ 8 = 0 baki 3 → 31₈."], "Baca baki dari bawah ke atas.", {t:"numBase", val:"25₁₀", sub:"→ Asas 8"}],
+          ["Hitung: 110₂ + 101₂ =", "1011₂", "1111₂", "Tukar kedua-dua kepada asas 10 untuk semak pantas.", ["110₂ = 6₁₀; 101₂ = 5₁₀.", "6 + 5 = 11₁₀ = 8 + 2 + 1 = 1011₂."], "Dalam asas 2: 1 + 1 = 10₂.", {t:"numBase", val:"110₂+101₂", sub:"Tambah binari"}],
+          ["Hitung: 1010₂ − 11₂ =", "111₂", "101₂", "1010₂ = 10₁₀ dan 11₂ = 3₁₀.", ["10 − 3 = 7₁₀.", "7₁₀ = 4 + 2 + 1 = 111₂."], "Menukar ke asas 10 mengelak kesilapan pinjam.", {t:"numBase", val:"1010₂−11₂", sub:"Tolak binari"}],
+          ["Tukarkan 101101₂ kepada asas 8.", "55₈", "65₈", "Kumpulkan 3 digit dari kanan.", ["101 | 101.", "101₂ = 5; 101₂ = 5 → 55₈."], "3 digit binari = 1 digit oktal (asas 8).", {t:"numBase", val:"101|101₂", sub:"→ Asas 8"}],
+          ["Hitung: 23₄ + 12₄ =", "101₄", "35₄", "Digit 5 tidak wujud dalam asas 4!", ["23₄ = 11₁₀; 12₄ = 6₁₀.", "11 + 6 = 17₁₀ = 1(16)+0(4)+1 = 101₄."], "Sentiasa pastikan jawapan tiada digit ≥ asas.", {t:"numBase", val:"23₄ + 12₄", sub:"Operasi Asas 4"}],
+          ["Adakah 342₄ nombor asas 4 yang sah?", "Tidak sah", "Sah", "Perhatikan digit tengahnya.", ["Asas 4 hanya membenarkan digit 0, 1, 2 dan 3.", "Kerana wujud digit 4, maka tidak sah."], "Semak setiap digit < asas.", {t:"numBase", val:"3 4 2₄", sub:"Sah atau tidak?"}],
+          ["Tukarkan 47₈ kepada asas 10.", "39₁₀", "41₁₀", "4 × 8 + 7.", ["(4×8) + (7×1) = 32 + 7 = 39₁₀."], "Nilai tempat asas 8 ialah 64, 8, 1.", {t:"numBase", val:"47₈", sub:"→ Asas 10"}],
+          ["Tukarkan 32₁₀ kepada asas 5.", "112₅", "121₅", "Bahagi 32 berulang kali dengan 5.", ["32÷5=6 baki 2; 6÷5=1 baki 1; 1÷5=0 baki 1.", "Baca dari bawah: 112₅."], "Semak: 25 + 5 + 2 = 32 ✔", {t:"numBase", val:"32₁₀", sub:"→ Asas 5"}],
+          ["Hitung: 51₆ − 24₆ =", "23₆", "33₆", "Tukar ke asas 10 dahulu.", ["51₆ = 31₁₀; 24₆ = 16₁₀.", "31 − 16 = 15₁₀ = 2(6)+3 = 23₆."], "Kaedah asas 10 lebih selamat dan tepat.", {t:"numBase", val:"51₆ − 24₆", sub:"Operasi Asas 6"}],
+          ["Tukarkan 10000₂ kepada asas 10.", "16₁₀", "32₁₀", "1 diikuti 4 sifar bermaksud 2⁴.", ["1 × 2⁴ = 16₁₀."], "Hafal kuasa 2: 2, 4, 8, 16, 32, 64.", {t:"numBase", val:"10000₂", sub:"2⁴ = ?"}],
+          ["Tukarkan 73₈ kepada asas 2.", "111011₂", "111110₂", "Tukar setiap digit oktal kepada 3 digit binari.", ["7 = 111₂; 3 = 011₂.", "Cantumkan: 111011₂."], "Sertakan sifar di depan untuk cukup 3 digit (3 → 011).", {t:"numBase", val:"7 | 3₈", sub:"→ Asas 2"}],
+          ["Cari nilai p jika 1p2₅ = 37₁₀.", "p = 2", "p = 3", "Kembangkan 1p2₅ dalam asas 10.", ["25 + 5p + 2 = 37 ⇒ 27 + 5p = 37.", "5p = 10 ⇒ p = 2."], "Bentuk persamaan linear dalam asas 10.", {t:"numBase", val:"1p2₅ = 37₁₀", sub:"Cari digit p"}],
+          ["Bandingkan 1010₂ dan 12₈. Yang manakah lebih besar?", "Sama besar", "12₈ lebih besar", "Tukar kedua-duanya kepada asas 10.", ["1010₂ = 8 + 2 = 10₁₀.", "12₈ = (1×8) + 2 = 10₁₀.", "Kedua-duanya sama nilai."], "Tukar ke asas 10 untuk membandingkan dua asas berbeza.", {t:"compare", left:"1010₂", right:"12₈", label:"Bandingkan Nilai"}],
+          ["Tukarkan 100₃ kepada asas 10.", "9₁₀", "6₁₀", "Nilai tempat digit 1 ialah 3².", ["(1×3²) + 0 + 0 = 9₁₀."], "100ₙ sentiasa bersamaan dengan n² dalam asas 10.", {t:"numBase", val:"100₃", sub:"→ Asas 10"}]
+        ]
+      },
+      {
+        id: "logik",
+        title: "Penaakulan Logik",
+        shortTitle: "Penaakulan Logik",
+        emoji: "🧠",
+        grad: "linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)",
+        color: "#8b5cf6",
+        formula: "Implikasi: p → q | Akas: q → p | Songsangan: ~p → ~q | Kontrapositif: ~q → ~p",
+        notes: [
+          "Pernyataan ialah ayat yang boleh ditentukan benar atau palsu (bukan soalan/arahan/seruan).",
+          "'p dan q': benar hanya jika KEDUA-DUA p dan q benar. 'p atau q': benar jika sekurang-kurangnya satu benar.",
+          "Hujah Deduktif: umum → khusus (Bentuk I, II, III). Hujah Induktif: khusus → umum.",
+          "Satu contoh penyangkal cukup untuk membuktikan pernyataan 'Semua...' adalah palsu."
+        ],
+        qs: [
+          ["Antara berikut, yang manakah merupakan suatu pernyataan?", "7 ialah nombor perdana.", "Sila duduk!", "Pernyataan boleh dinilai Benar atau Palsu.", ["'Sila duduk!' ialah ayat arahan (bukan pernyataan).", "'7 ialah nombor perdana.' adalah Benar → pernyataan."], "Ayat tanya, perintah & seruan bukan pernyataan.", {t:"logic", p:"Ayat", q:"Benar / Palsu", tag:"PERNYATAAN"}],
+          ["Nilai kebenaran: '2 ialah nombor perdana DAN 9 ialah nombor genap.'", "Palsu", "Benar", "Bagi 'DAN', kedua-duanya wajib benar.", ["'2 ialah nombor perdana' = Benar.", "'9 ialah nombor genap' = Palsu.", "Benar DAN Palsu = Palsu."], "p ∧ q hanya Benar jika p Benar DAN q Benar.", {t:"logic", p:"Benar", q:"Palsu", op:"DAN", tag:"JADUAL KEBENARAN"}],
+          ["Nilai kebenaran: '4 > 7 ATAU 5 ialah faktor bagi 10.'", "Benar", "Palsu", "Bagi 'ATAU', cukup satu sahaja benar.", ["'4 > 7' = Palsu.", "'5 ialah faktor bagi 10' = Benar.", "Palsu ATAU Benar = Benar."], "p ∨ q Benar selagi tidak kedua-duanya Palsu.", {t:"logic", p:"Palsu", q:"Benar", op:"ATAU", tag:"JADUAL KEBENARAN"}],
+          ["Penafian (~p) bagi 'x > 5' ialah:", "x ≤ 5", "x < 5", "Jangan lupa kes 'sama dengan' (=)!", ["Lawan kepada 'lebih besar daripada' (>)", "ialah 'kurang daripada atau sama dengan' (≤)."], "Penafian bagi '>' ialah '≤', bukan '<'.", {t:"numCard", top:"Penafian (~p)", main:"x > 5", sub:"Lawan lengkap"}],
+          ["Antejadian dalam implikasi 'Jika x = 2, maka x² = 4' ialah:", "x = 2", "x² = 4", "Antejadian terletak selepas perkataan 'Jika'.", ["Struktur implikasi: Jika p (antejadian), maka q (akibat).", "Maka antejadiannya ialah x = 2."], "Antejadian = syarat (p) | Akibat = hasil (q).", {t:"logic", p:"x = 2", q:"x² = 4", tag:"ANTEJADIAN"}],
+          ["Akibat dalam implikasi 'Jika hujan, maka jalan basah' ialah:", "Jalan basah", "Hujan", "Akibat terletak selepas perkataan 'maka'.", ["p = hujan (antejadian).", "q = jalan basah (akibat)."], "Kenal pasti 'maka ...' untuk mencari akibat.", {t:"logic", p:"Hujan", q:"Jalan basah", tag:"AKIBAT"}],
+          ["Akas bagi implikasi 'Jika p, maka q' ialah:", "Jika q, maka p", "Jika bukan p, maka bukan q", "Akas menukar tempat p dan q sahaja.", ["Implikasi asal: p → q.", "Akas: q → p."], "Akas: tukar tempat tanpa menafikan.", {t:"logic", p:"p", q:"q", tag:"AKAS: q → p"}],
+          ["Songsangan bagi implikasi 'Jika p, maka q' ialah:", "Jika bukan p, maka bukan q", "Jika bukan q, maka bukan p", "Songsangan menafikan p dan q pada tempat asal.", ["Implikasi asal: p → q.", "Songsangan: ~p → ~q."], "Songsangan: nafikan kedua-dua (~p → ~q).", {t:"logic", p:"~p", q:"~q", tag:"SONGSANGAN"}],
+          ["Kontrapositif bagi 'Jika p, maka q' ialah:", "Jika bukan q, maka bukan p", "Jika q, maka p", "Tukar tempat DAN nafikan kedua-dua!", ["Implikasi asal: p → q.", "Kontrapositif: ~q → ~p."], "Kontrapositif sentiasa sama nilai kebenaran dengan implikasi asal.", {t:"logic", p:"~q", q:"~p", tag:"KONTRAPOSITIF"}],
+          ["Premis 1: Semua gandaan 6 ialah gandaan 3. Premis 2: 18 ialah gandaan 6. Kesimpulan:", "18 ialah gandaan 3", "3 ialah gandaan 18", "Ikut hujah deduktif Bentuk I (Semua A ialah B; C ialah A).", ["C = 18 ialah A (gandaan 6).", "Maka C ialah B (gandaan 3)."], "Bentuk I: Semua A ialah B, C ialah A ∴ C ialah B.", {t:"numCard", top:"Hujah Bentuk I", main:"18 → ×6 → ×3", sub:"Kesimpulan sah"}],
+          ["Hujah: 'Jika hujan, padang basah. Padang basah. Maka hujan.' Sahkah?", "Tidak sah", "Sah", "Bentuk II sah ialah: 'Jika p, maka q. p benar. Maka q benar.'", ["Premis 2 menyatakan q benar (padang basah), bukan p benar.", "Jalan/padang boleh basah sebab disiram. Maka TIDAK SAH."], "Mengesahkan akibat (q) tidak membuktikan antejadian (p).", {t:"logic", p:"p → q", q:"q benar", tag:"SEMAK KESAHAN"}],
+          ["Premis 1: Jika x genap, maka x boleh bahagi 2. Premis 2: 7 tidak boleh bahagi 2.", "7 bukan nombor genap", "7 nombor genap", "Ini hujah Bentuk III: Jika p maka q; bukan q; maka bukan p.", ["~q benar (7 tidak boleh bahagi 2).", "Kesimpulan sah (~p): 7 bukan nombor genap."], "Bentuk III: p → q, ~q ∴ ~p.", {t:"logic", p:"~q", q:"~p", tag:"BENTUK III"}],
+          ["Penentuan kesimpulan umum daripada beberapa kes khusus dipanggil:", "Aruhan (Induksi)", "Deduksi", "Khusus → Umum.", ["Induksi mengkaji pola nombor khusus untuk membina rumus umum."], "Ingat: I = Induksi (Ini → Umum), D = Deduksi (Dasar umum → Khusus).", {t:"compare", left:"Khusus→Umum", right:"Umum→Khusus", label:"Jenis Penaakulan"}],
+          ["Penentuan kesimpulan khusus daripada suatu pernyataan umum dipanggil:", "Deduksi", "Aruhan (Induksi)", "Umum → Khusus.", ["Deduksi menggunakan hukum/teori umum untuk satu kes spesifik."], "Contoh: Semua segitiga 180° → ΔABC ialah 180°.", {t:"compare", left:"Deduksi", right:"Induksi", label:"Umum → Khusus"}],
+          ["Pilih contoh penyangkal bagi: 'Semua nombor perdana ialah nombor ganjil.'", "2", "9", "Cari nombor perdana yang BUKAN ganjil.", ["2 ialah nombor perdana dan juga nombor genap!", "9 bukan nombor perdana."], "Satu contoh penyangkal sudah memadai untuk membuktikan kepalsuan.", {t:"compare", left:"2", right:"9", label:"Penyangkal"}],
+          ["Pernyataan 'p jika dan hanya jika q' bermaksud:", "Kedua-dua implikasi p→q dan q→p benar", "Hanya p→q sahaja yang benar", "Ia ialah dwisyarat (↔).", ["p ⇔ q merangkumi 'Jika p maka q' DAN 'Jika q maka p'."], "Jika dan hanya jika = dua hala.", {t:"logic", p:"p", q:"q", op:"⇔", tag:"DWISYARAT"}],
+          ["Pola: 1 = 2(1)−1, 3 = 2(2)−1, 5 = 2(3)−1. Kesimpulan induktif sebutan ke-n?", "2n − 1", "2n + 1", "Ganti nombor urutan dengan n.", ["Ganti 1, 2, 3 dengan n → 2n − 1."], "Induksi algebra membentuk rumus am.", {t:"numCard", top:"Pola Induktif", main:"1, 3, 5, ...", sub:"n = 1, 2, 3"}],
+          ["Nilai kebenaran: 'Pentagon ada 5 sisi DAN segi tiga ada 3 sisi.'", "Benar", "Palsu", "Semak kedua-dua pernyataan ringkas.", ["Pentagon = 5 sisi (Benar).", "Segi tiga = 3 sisi (Benar).", "Benar DAN Benar = Benar."], "Kedua-dua bahagian benar → gabungan DAN benar.", {t:"logic", p:"Benar", q:"Benar", op:"DAN", tag:"NILAI KEBENARAN"}],
+          ["Kontrapositif bagi 'Jika x = 3, maka x² = 9' ialah:", "Jika x² ≠ 9, maka x ≠ 3", "Jika x² = 9, maka x = 3", "Tukar tempat dan nafikan (= menjadi ≠).", ["p: x = 3; q: x² = 9.", "~q → ~p: Jika x² ≠ 9, maka x ≠ 3."], "Kontrapositif = ~q → ~p.", {t:"logic", p:"x² ≠ 9", q:"x ≠ 3", tag:"KONTRAPOSITIF"}],
+          ["Hujah deduktif dengan semua premis benar dan bentuk sah dipanggil:", "Hujah sah dan munasabah", "Hujah kuat dan meyakinkan", "Terma 'kuat/meyakinkan' hanya untuk hujah induktif.", ["Deduktif: Sah & Munasabah.", "Induktif: Kuat & Meyakinkan."], "Jangan keliru antara istilah deduktif dan induktif.", {t:"numCard", top:"Penilaian Hujah", main:"Premis Benar + Sah", sub:"Hujah Deduktif"}]
+        ]
+      },
+      {
+        id: "set",
+        title: "Operasi Set",
+        shortTitle: "Operasi Set",
+        emoji: "⭕",
+        grad: "linear-gradient(135deg, #ec4899 0%, #be185d 100%)",
+        color: "#ec4899",
+        formula: "n(A ∪ B) = n(A) + n(B) − n(A ∩ B) | De Morgan: (A ∪ B)' = A' ∩ B', (A ∩ B)' = A' ∪ B'",
+        notes: [
+          "Persilangan (∩): unsur sepunya yang ada dalam KEDUA-DUA set.",
+          "Kesatuan (∪): semua unsur yang ada dalam mana-mana set (tanpa ulang).",
+          "Pelengkap (A'): semua unsur dalam set semesta ξ yang TIADA dalam A.",
+          "Bilangan subset bagi set dengan n unsur ialah 2ⁿ."
+        ],
+        qs: [
+          ["Simbol bagi persilangan dua set ialah:", "∩", "∪", "∩ berbentuk seperti kubah (irisan sepunya).", ["∩ = Persilangan (DAN).", "∪ = Kesatuan (ATAU)."], "Ingat '∪' untuk Union (Kesatuan).", {t:"venn", mode:"intersect", lbl:"A ∩ B"}],
+          ["Diberi A = {1, 2, 3} dan B = {2, 3, 4}. Cari A ∩ B.", "{2, 3}", "{1, 2, 3, 4}", "Cari nombor yang muncul dalam kedua-dua set.", ["Unsur sepunya A dan B ialah 2 dan 3.", "A ∩ B = {2, 3}."], "Persilangan = bahagian bertindih sahaja.", {t:"venn", mode:"intersect", lbl:"{1,2,3} ∩ {2,3,4}"}],
+          ["Diberi A = {1, 2, 3} dan B = {2, 3, 4}. Cari A ∪ B.", "{1, 2, 3, 4}", "{2, 3}", "Gabungkan semua unsur unik dari A dan B.", ["A ∪ B = {1, 2, 3, 4}."], "Unsur berulang hanya ditulis sekali.", {t:"venn", mode:"union", lbl:"A ∪ B"}],
+          ["ξ = {1, 2, 3, 4, 5}, A = {1, 3}. Pelengkap A' ialah:", "{2, 4, 5}", "{1, 3}", "Keluarkan unsur A daripada set semesta ξ.", ["ξ tanpa {1, 3} = {2, 4, 5}."], "A' = unsur luar bulatan A.", {t:"venn", mode:"compA", lbl:"A'"}],
+          ["Jika A ∩ B = ∅ (tiada unsur sepunya), A dan B ialah:", "Set tak bersilang (asing)", "Set bersilang", "Bulatan Venn tidak bertindih.", ["Tiada unsur sama → Set asing / tak bersilang."], "∅ bermaksud set kosong.", {t:"venn", mode:"disjoint", lbl:"A ∩ B = ∅"}],
+          ["n(A) = 8, n(B) = 6, n(A ∩ B) = 3. Cari n(A ∪ B).", "11", "14", "Jangan kira unsur bertindih dua kali!", ["n(A ∪ B) = n(A) + n(B) − n(A ∩ B).", "= 8 + 6 − 3 = 11."], "Tolak n(A ∩ B) untuk elak kiraan berganda.", {t:"venn", mode:"union", lbl:"8 + 6 − 3"}],
+          ["Mengikut Hukum De Morgan, (A ∪ B)' sama dengan:", "A' ∩ B'", "A' ∪ B'", "Tukar simbol ∪ kepada ∩ apabila pelengkap dibuka.", ["(A ∪ B)' = A' ∩ B'."], "Luar gabungan = luar A DAN luar B.", {t:"venn", mode:"nor", lbl:"(A ∪ B)'"}],
+          ["Mengikut Hukum De Morgan, (A ∩ B)' sama dengan:", "A' ∪ B'", "A' ∩ B'", "Tukar simbol ∩ kepada ∪.", ["(A ∩ B)' = A' ∪ B'."], "Hukum De Morgan menyongsangkan ∩ ↔ ∪.", {t:"venn", mode:"nand", lbl:"(A ∩ B)'"}],
+          ["Jika A ⊂ B (A ialah subset bagi B), maka A ∩ B ialah:", "A", "B", "Bulatan A berada sepenuhnya di dalam B.", ["Kawasan bertindih antara A dan B ialah keseluruhan A."], "A ⊂ B ⇒ A ∩ B = A.", {t:"venn", mode:"subset", lbl:"A ⊂ B : A ∩ B"}],
+          ["Jika A ⊂ B, maka A ∪ B ialah:", "B", "A", "Gabungan bulatan kecil dalam bulatan besar.", ["Semua unsur A sudah ada dalam B.", "Maka A ∪ B = B."], "A ⊂ B ⇒ A ∪ B = B.", {t:"venn", mode:"subset", lbl:"A ⊂ B : A ∪ B"}],
+          ["ξ = {1..6}, A = {2,4,6}, B = {1,2,3}. Cari n((A ∪ B)').", "1", "2", "Senaraikan A ∪ B dahulu.", ["A ∪ B = {1, 2, 3, 4, 6}.", "(A ∪ B)' = {5} → bilangan = 1."], "n(S) bermaksud bilangan unsur dalam set S.", {t:"venn", mode:"nor", lbl:"n((A∪B)')"}],
+          ["P={a,b,c}, Q={b,c,d}, R={c,d,e}. Cari P ∩ Q ∩ R.", "{c}", "{b, c}", "Cari huruf yang wujud dalam KETIGA-TIGA set.", ["Hanya huruf 'c' wujud dalam P, Q dan R."], "Persilangan 3 set = tengah-tengah ketiga bulatan.", {t:"numCard", top:"Persilangan 3 Set", main:"P ∩ Q ∩ R", sub:"Unsur sepunya semua"}],
+          ["Berapakah bilangan subset bagi set dengan 3 unsur?", "8", "6", "Guna formula 2ⁿ.", ["n = 3 ⇒ 2³ = 2×2×2 = 8 subset."], "Bilangan subset termasuk set kosong ∅ dan set itu sendiri.", {t:"numCard", top:"Formula Subset", main:"2ⁿ (n = 3)", sub:"Termasuk ∅"}],
+          ["Diberi n(ξ) = 20 dan n(A) = 12. Cari n(A').", "8", "12", "n(A') = n(ξ) − n(A).", ["20 − 12 = 8."], "A dan A' melengkapkan seluruh set semesta ξ.", {t:"venn", mode:"compA", lbl:"20 − 12"}],
+          ["Kawasan dalam bulatan A tetapi DI LUAR bulatan B diwakili oleh:", "A ∩ B'", "A' ∩ B", "Dalam A (A) DAN bukan B (B').", ["'Dalam A dan bukan B' = A ∩ B'."], "B' bermaksud luar bulatan B.", {t:"venn", mode:"onlyA", lbl:"A sahaja"}],
+          ["A = {huruf dalam perkataan 'MATEMATIK'}. Cari n(A).", "6", "9", "Kira huruf yang BERBEZA sahaja!", ["Huruf unik: {M, A, T, E, I, K}.", "Bilangan unsur = 6."], "Dalam set, huruf yang berulang hanya dikira sekali.", {t:"numCard", top:"Set Huruf Unik", main:"MATEMATIK", sub:"Buang huruf ulang"}],
+          ["n(A) = 10, n(B) = 9, n(A ∪ B) = 15. Cari n(A ∩ B).", "4", "5", "Guna rumus n(A∩B) = n(A) + n(B) − n(A∪B).", ["10 + 9 − 15 = 4."], "Susun semula rumus kesatuan set.", {t:"venn", mode:"intersect", lbl:"10 + 9 − 15"}],
+          ["A = {x : x nombor genap antara 1 dan 9}. Senaraikan A.", "{2, 4, 6, 8}", "{2, 4, 6, 8, 10}", "Antara 1 dan 9 tidak termasuk 10!", ["Nombor genap antara 1 dan 9 ialah 2, 4, 6, 8."], "Baca julat sempadan dengan teliti.", {t:"numCard", top:"Tatatanda Set", main:"1 < x < 9", sub:"x genap"}],
+          ["Apakah hasil bagi A ∩ A'?", "∅ (Set kosong)", "ξ (Set semesta)", "Adakah unsur yang dalam A dan luar A serentak?", ["Mustahil ada unsur di dalam dan di luar A sekaligus.", "Maka A ∩ A' = ∅."], "Set dan pelengkapnya tiada persilangan.", {t:"venn", mode:"disjoint", lbl:"A ∩ A'"}],
+          ["Apakah hasil bagi A ∪ A'?", "ξ (Set semesta)", "∅", "Gabung dalam A dengan luar A.", ["A dan A' membentuk keseluruhan set semesta ξ."], "A ∪ A' = ξ sentiasa benar.", {t:"venn", mode:"all", lbl:"A ∪ A'"}]
+        ]
+      },
+      {
+        id: "graf",
+        title: "Rangkaian dalam Teori Graf",
+        shortTitle: "Teori Graf",
+        emoji: "🕸️",
+        grad: "linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)",
+        color: "#14b8a6",
+        formula: "∑ d(v) = 2 × n(E) | Pokok (n bucu): n − 1 tepi | Graf lengkap Kₙ: n(n−1)/2 tepi",
+        notes: [
+          "Gelung (loop) menambah 2 kepada darjah bucu tersebut.",
+          "Graf mudah tidak mengandungi gelung dan tidak mengandungi berbilang tepi.",
+          "Pokok (tree) ialah graf berkait tanpa kitaran dengan tepat (n − 1) tepi.",
+          "Graf terarah: ∑ darjah masuk = ∑ darjah keluar = n(E)."
+        ],
+        qs: [
+          ["Dalam notasi graf G = (V, E), V mewakili:", "Bucu (Vertices)", "Tepi (Edges)", "V = Vertices, E = Edges.", ["V ialah set bucu (titik/nod).", "E ialah set tepi (garis penyambung)."], "G = (Bucu, Tepi).", {t:"graph", kind:"simple", lbl:"G = (V, E)"}],
+          ["Jumlah darjah semua bucu bagi graf dengan e tepi ialah:", "2e", "e", "Setiap tepi mempunyai 2 hujung.", ["Teorem Jabat Tangan: ∑ d(v) = 2e."], "Jumlah darjah sentiasa nombor genap!", {t:"graph", kind:"simple", lbl:"∑d(v) = 2e"}],
+          ["Jika sebuah graf ada 6 tepi, berapakah jumlah darjah semua bucunya?", "12", "6", "Darab bilangan tepi dengan 2.", ["∑ d(v) = 2 × 6 = 12."], "Setiap tepi menyumbang darjah 2 secara keseluruhan.", {t:"graph", kind:"k4", lbl:"6 tepi → ?"}],
+          ["Tepi yang menyambungkan suatu bucu kepada dirinya sendiri dipanggil:", "Gelung (Loop)", "Berbilang tepi", "Bentuknya seperti gegelung.", ["Gelung bermula dan berakhir di bucu yang sama."], "Berbilang tepi = ≥ 2 tepi menyambungkan pasangan bucu sama.", {t:"graph", kind:"loop", lbl:"Gelung"}],
+          ["Satu gelung menyumbang berapa kepada darjah bucunya?", "2", "1", "Kira dua hujung gelung pada bucu itu.", ["Kedua-dua hujung gelung bercantum di bucu sama → darjah +2."], "1 gelung = 2 darjah.", {t:"graph", kind:"loop", lbl:"Darjah gelung"}],
+          ["Graf mudah (simple graph) tidak mempunyai:", "Gelung dan berbilang tepi", "Bucu terpencil", "Graf mudah membenarkan bucu terpencil.", ["Syarat graf mudah: tiada gelung & tiada berbilang tepi."], "Hanya satu tepi maksimum antara dua bucu berbeza.", {t:"graph", kind:"simple", lbl:"Graf Mudah"}],
+          ["Sebuah pokok (tree) dengan n bucu mempunyai tepat berapa tepi?", "n − 1", "n", "Contoh: 2 bucu perlu 1 tepi; 3 bucu perlu 2 tepi.", ["Bilangan tepi pokok = n − 1."], "Lebih daripada n−1 tepi akan membentuk kitaran.", {t:"graph", kind:"tree", lbl:"n bucu → n−1 tepi"}],
+          ["Sebuah pokok dengan 8 bucu mempunyai berapa tepi?", "7", "8", "Guna formula n − 1.", ["8 − 1 = 7 tepi."], "Pokok sentiasa berkait tanpa kitaran.", {t:"graph", kind:"tree", lbl:"8 bucu → ?"}],
+          ["Adakah suatu pokok mengandungi kitaran (cycle)?", "Tidak", "Ya", "Pokok ialah graf minimum untuk menyambung semua bucu.", ["Jika ada kitaran, ia bukan lagi pokok."], "Syarat pokok: berkait + tiada kitaran.", {t:"graph", kind:"tree", lbl:"Tiada Kitaran"}],
+          ["Graf yang mempunyai arah anak panah pada setiap tepi dipanggil:", "Graf terarah", "Graf tak terarah", "Contoh: aliran trafik jalan sehala.", ["Graf terarah mempunyai anak panah (d_in dan d_out)."], "Graf tak terarah tiada anak panah.", {t:"graph", kind:"dir", lbl:"Graf Terarah"}],
+          ["Dalam graf terarah, d_in merujuk kepada:", "Darjah masuk", "Darjah keluar", "'in' bermaksud masuk ke bucu.", ["d_in = bilangan anak panah menuju ke bucu itu."], "d_out = bilangan anak panah keluar dari bucu itu.", {t:"graph", kind:"dir", lbl:"d_in"}],
+          ["Dalam mana-mana graf terarah, ∑ d_in = ∑ d_out =", "Bilangan tepi, n(E)", "2 × n(E)", "Setiap anak panah ada 1 kepala (masuk) dan 1 ekor (keluar).", ["Maka jumlah masuk = jumlah keluar = n(E)."], "Jumlah darjah keseluruhan masih = 2n(E).", {t:"graph", kind:"dir", lbl:"∑d_in = n(E)"}],
+          ["Graf lengkap dengan 4 bucu (K₄) mempunyai berapa tepi?", "6", "8", "Guna formula n(n−1)/2.", ["4 × (4−1) ÷ 2 = 12 ÷ 2 = 6 tepi."], "Setiap pasangan bucu disambung tepat satu tepi.", {t:"graph", kind:"k4", lbl:"K₄"}],
+          ["Bolehkah jujukan darjah {3, 2, 2, 1} membentuk satu graf?", "Ya", "Tidak", "Jumlahkan semua darjah dan semak genap/ganjil.", ["3 + 2 + 2 + 1 = 8 (genap).", "Maka ia BOLEH membentuk satu graf."], "Jumlah darjah genap = graf boleh dilukis.", {t:"numCard", top:"Semak Darjah", main:"{3, 2, 2, 1}", sub:"∑ = 8 (genap)"}],
+          ["Bolehkah jujukan darjah {3, 2, 1, 1} membentuk satu graf?", "Tidak", "Ya", "Jumlahkan semua darjah.", ["3 + 2 + 1 + 1 = 7 (ganjil).", "Mustahil kerana ∑ d(v) mesti genap (2e)."], "Tiada graf wujud jika jumlah darjah ganjil.", {t:"numCard", top:"Semak Darjah", main:"{3, 2, 1, 1}", sub:"∑ = 7 (ganjil)"}],
+          ["Suatu bucu yang mempunyai darjah 0 dipanggil:", "Bucu terpencil", "Subgraf", "Tiada sebarang tepi bersambung dengannya.", ["Bucu terpencil tidak berhubung dengan mana-mana bucu lain."], "d(v) = 0 → bucu terpencil.", {t:"graph", kind:"iso", lbl:"d = 0"}],
+          ["Pokok rentangan minimum (MST) bertujuan mendapatkan jumlah pemberat yang:", "Paling minimum", "Paling maksimum", "Contoh: kos kabel atau jarak jalan paling pendek.", ["MST memilih tepi terendah tanpa membentuk kitaran."], "Minimum Spanning Tree = kos terkecil.", {t:"graph", kind:"tree", lbl:"MST"}],
+          ["Bilangan bucu berdarjah ganjil dalam mana-mana graf mestilah:", "Nombor genap", "Nombor ganjil", "Supaya jumlah kesemua darjah tetap genap.", ["Ganjil + Ganjil = Genap.", "Maka bilangan bucu berdarjah ganjil sentiasa genap."], "0, 2, 4, 6... bucu berdarjah ganjil.", {t:"numCard", top:"Sifat Teori Graf", main:"Bucu Ganjil", sub:"Bilangan = Genap"}],
+          ["Adakah graf segi tiga (K₃) merupakan subgraf bagi K₄?", "Ya", "Tidak", "Semua bucu & tepi K₃ wujud di dalam K₄.", ["Membuang 1 bucu daripada K₄ menghasilkan K₃."], "Subgraf = sebahagian daripada graf asal.", {t:"graph", kind:"k4", lbl:"K₃ ⊂ K₄"}],
+          ["Rangkaian jalan raya yang menunjukkan jarak (km) pada tepi ialah:", "Graf berpemberat", "Graf tak berpemberat", "Nilai kos/masa/jarak pada tepi dipanggil pemberat.", ["Tepi mempunyai label nilai → graf berpemberat."], "Digunakan untuk mencari laluan terpendek.", {t:"graph", kind:"weighted", lbl:"Graf Berpemberat"}]
+        ]
+      },
+      {
+        id: "ketaksamaan",
+        title: "Ketaksamaan Linear dalam Dua Pemboleh Ubah",
+        shortTitle: "Ketaksamaan Linear",
+        emoji: "📏",
+        grad: "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)",
+        color: "#f59e0b",
+        formula: "< / > : Garis putus-putus | ≤ / ≥ : Garis padu | y > mx+c : Lorek atas | y < mx+c : Lorek bawah",
+        notes: [
+          "Garis padu bermaksud titik pada garis sempadan TERMASUK dalam penyelesaian (≤ atau ≥).",
+          "Garis putus-putus bermaksud titik pada garis sempadan TIDAK termasuk (< atau >).",
+          "Apabila membahagi/mendarab ketaksamaan dengan nombor negatif, songsangkan tanda ketaksamaan!",
+          "Uji mana-mana titik (contohnya (0,0)) untuk mengesahkan rantau lorekan."
+        ],
+        qs: [
+          ["Garis sempadan bagi ketaksamaan y > 2x + 1 dilukis sebagai:", "Garis putus-putus", "Garis padu", "Tanda '>' tiada '='.", ["Tiada tanda sama dengan → titik pada garis tidak termasuk.", "Lukis garis putus-putus."], "< dan > : putus-putus | ≤ dan ≥ : padu.", {t:"ineq", dash:true, above:true, lbl:"y > 2x + 1"}],
+          ["Garis sempadan bagi y ≤ x + 3 dilukis sebagai:", "Garis padu", "Garis putus-putus", "Tanda '≤' ada '='.", ["Titik pada garis termasuk dalam rantau → garis padu."], "≤ dan ≥ menggunakan garis penuh/padu.", {t:"ineq", dash:false, above:false, lbl:"y ≤ x + 3"}],
+          ["Rantau bagi y ≥ 2x terletak di sebelah mana garis y = 2x?", "Atas (dan pada garis)", "Bawah garis", "Lihat tanda '≥' apabila y sudah positif di sebelah kiri.", ["y lebih besar atau sama → bahagian ATAS garis."], "y > atau ≥ → atas | y < atau ≤ → bawah.", {t:"ineq", dash:false, above:true, lbl:"y ≥ 2x"}],
+          ["Adakah titik (1, 4) memuaskan y > 2x + 1?", "Ya", "Tidak", "Gantikan x = 1, y = 4.", ["4 > 2(1) + 1 ⇒ 4 > 3 (Benar).", "Maka (1, 4) berada dalam rantau."], "Ganti koordinat (x, y) ke dalam ketaksamaan.", {t:"ineq", dash:true, above:true, lbl:"Uji (1, 4)"}],
+          ["Adakah titik (2, 2) memuaskan x + y ≤ 5?", "Ya", "Tidak", "Kira 2 + 2 dan bandingkan dengan 5.", ["2 + 2 = 4 ≤ 5 (Benar)."], "Jika benar, titik memuaskan ketaksamaan.", {t:"numCard", top:"Uji Titik (2, 2)", main:"2 + 2 ≤ 5", sub:"4 ≤ 5 ✔"}],
+          ["Tukarkan: 'Bilangan buku (x) tidak melebihi 10' kepada ketaksamaan.", "x ≤ 10", "x < 10", "'Tidak melebihi' bermaksud 10 masih dibenarkan!", ["Maksimum 10 → kurang daripada atau sama dengan 10 (≤ 10)."], "Tidak melebihi / maksimum = ≤.", {t:"numCard", top:"Model Linear", main:"Tidak melebihi 10", sub:"x ≤ 10"}],
+          ["'Jumlah murid (x + y) sekurang-kurangnya 30':", "x + y ≥ 30", "x + y > 30", "'Sekurang-kurangnya' bermaksud 30 termasuk.", ["Minimum 30 → ≥ 30."], "Sekurang-kurangnya / minimum = ≥.", {t:"numCard", top:"Model Linear", main:"Sekurang-kurangnya 30", sub:"x + y ≥ 30"}],
+          ["'Bilangan perempuan (y) lebih daripada 2 kali lelaki (x)':", "y > 2x", "x > 2y", "Terjemah ikut susunan ayat.", ["y > 2 × x → y > 2x."], "Baca hubungan pemboleh ubah dengan cermat.", {t:"numCard", top:"Model Linear", main:"y > 2 kali x", sub:"Terjemah terus"}],
+          ["Adakah asalan (0, 0) memuaskan x − y < 3?", "Ya", "Tidak", "Gantikan x = 0, y = 0.", ["0 − 0 = 0 < 3 (Benar)."], "(0, 0) ialah titik ujian paling mudah!", {t:"numCard", top:"Uji Asalan (0,0)", main:"0 − 0 < 3", sub:"0 < 3 ✔"}],
+          ["Pintasan-y bagi garis sempadan 2x + y = 6 ialah:", "6", "3", "Gantikan x = 0.", ["2(0) + y = 6 ⇒ y = 6."], "Pintasan-y diperoleh apabila x = 0.", {t:"numCard", top:"Pintasan-y", main:"2x + y = 6", sub:"x = 0"}],
+          ["Kecerunan bagi garis sempadan y = −3x + 4 ialah:", "−3", "4", "Bandingkan dengan y = mx + c.", ["m = −3, c = 4."], "Pekali x ialah kecerunan m.", {t:"numCard", top:"y = mx + c", main:"y = −3x + 4", sub:"Cari m"}],
+          ["Adakah titik (3, 1) memuaskan y ≥ x + 1?", "Tidak", "Ya", "Gantikan x = 3, y = 1.", ["1 ≥ 3 + 1 ⇒ 1 ≥ 4 (Palsu)."], "Sentiasa semak ketepatan pernyataan akhir.", {t:"numCard", top:"Uji Titik (3, 1)", main:"1 ≥ 3 + 1", sub:"1 ≥ 4 ✗"}],
+          ["'Jumlah harga 2x + 5y tidak lebih RM100':", "2x + 5y ≤ 100", "2x + 5y ≥ 100", "Bajet maksimum RM100.", ["Jumlah kos mesti ≤ 100."], "Had bajet sentiasa menggunakan ≤.", {t:"numCard", top:"Had Bajet", main:"Maks RM100", sub:"2x + 5y ≤ 100"}],
+          ["Rantau bagi x ≥ 0 terletak di sebelah mana paksi-y?", "Kanan paksi-y", "Kiri paksi-y", "Nilai x positif di sebelah kanan.", ["x ≥ 0 merangkumi paksi-y dan sebelah kanannya."], "x ≥ 0, y ≥ 0 → Sukuan Pertama.", {t:"ineq", dash:false, above:true, lbl:"x ≥ 0"}],
+          ["Rantau bagi y < 4 terletak di sebelah mana garis y = 4?", "Bawah garis y = 4", "Atas garis y = 4", "Tanda '<' merujuk nilai y lebih kecil.", ["Nilai y < 4 berada di bawah garis putus-putus y = 4."], "y < k → lorek di bawah.", {t:"ineq", dash:true, above:false, lbl:"y < 4"}],
+          ["Adakah titik (2, 5) memuaskan y > 2x + 1?", "Tidak", "Ya", "Kira 2(2) + 1 dahulu!", ["5 > 5 adalah PALSU kerana tiada tanda '='."], "Titik pada garis putus-putus bukan penyelesaian.", {t:"ineq", dash:true, above:true, lbl:"(2,5) pada garis"}],
+          ["Tulis 2x − y ≤ 4 dengan y sebagai perkara rumus.", "y ≥ 2x − 4", "y ≤ 2x − 4", "Apabila bahagi −1, SONGSANGKAN tanda!", ["−y ≤ −2x + 4.", "Darab −1: y ≥ 2x − 4."], "Tanda ketaksamaan bertukar arah apabila ×/− dengan nombor negatif.", {t:"numCard", top:"Songsang Tanda", main:"2x − y ≤ 4", sub:"Bahagi −1"}],
+          ["Sistem {x ≥ 0, y ≥ 0} berada dalam sukuan:", "Sukuan I", "Sukuan II", "Kedua-dua x dan y positif.", ["Sukuan I mempunyai x ≥ 0 dan y ≥ 0."], "Kebanyakan masalah kehidupan nyata berada di Sukuan I.", {t:"numCard", top:"Satah Cartes", main:"x ≥ 0, y ≥ 0", sub:"Sukuan I"}],
+          ["Adakah titik (2, 3) memuaskan x + y ≥ 5?", "Ya", "Tidak", "5 ≥ 5 benar atau palsu?", ["2 + 3 = 5 ≥ 5 (Benar kerana ada '=')."], "Titik pada garis padu TERMASUK.", {t:"numCard", top:"Uji Garis Padu", main:"2 + 3 ≥ 5", sub:"5 ≥ 5 ✔"}],
+          ["Uji titik (4, 3) bagi y ≤ −x + 6.", "Tidak memuaskan", "Memuaskan", "Kira −4 + 6 dahulu.", ["3 ≤ −4 + 6 ⇒ 3 ≤ 2 (Palsu)."], "(4, 3) berada di luar rantau lorekan.", {t:"numCard", top:"Uji Titik (4,3)", main:"3 ≤ −4 + 6", sub:"3 ≤ 2 ✗"}]
+        ]
+      },
+      {
+        id: "gerakan",
+        title: "Graf Gerakan",
+        shortTitle: "Graf Gerakan",
+        emoji: "🏎️",
+        grad: "linear-gradient(135deg, #f43f5e 0%, #be123c 100%)",
+        color: "#f43f5e",
+        formula: "Jarak-Masa: m = Laju | Laju-Masa: m = Pecutan, Luas = Jarak | km/j ÷ 3.6 = m s⁻¹",
+        notes: [
+          "Graf jarak-masa: garis mendatar = berhenti/pegun; kecerunan negatif = berpatah balik.",
+          "Graf laju-masa: garis mendatar = laju seragam (pecutan 0); kecerunan negatif = nyahpecutan.",
+          "Laju purata = Jumlah jarak ÷ Jumlah masa (termasuk masa berhenti!).",
+          "Tukar unit: km/j → m s⁻¹ (bahagi 3.6) | m s⁻¹ → km/j (darab 3.6)."
+        ],
+        qs: [
+          ["Kecerunan bagi graf jarak-masa mewakili:", "Laju", "Pecutan", "Δjarak ÷ Δmasa.", ["Kecerunan = Perubahan jarak / Perubahan masa = Laju."], "Jarak-Masa → Kecerunan = Laju.", {t:"motion", kind:"dt", lbl:"Kecerunan = ?"}],
+          ["Garis mengufuk pada graf jarak-masa menunjukkan objek:", "Berhenti / pegun", "Laju seragam", "Jarak tidak berubah sepanjang masa.", ["Δjarak = 0 ⇒ laju = 0 (berhenti)."], "Jangan keliru dengan graf laju-masa!", {t:"motion", kind:"dtFlat", lbl:"Jarak-Masa"}],
+          ["Kecerunan bagi graf laju-masa mewakili:", "Pecutan", "Jarak", "Δlaju ÷ Δmasa.", ["Kadar perubahan laju terhadap masa = Pecutan (m s⁻²)."], "Laju-Masa → Kecerunan = Pecutan.", {t:"motion", kind:"vt", lbl:"Kecerunan = ?"}],
+          ["Luas di bawah graf laju-masa mewakili:", "Jumlah jarak", "Pecutan purata", "Laju × masa = Jarak.", ["Kira luas segi tiga / segi empat / trapezium di bawah graf."], "Luas di bawah graf v-t = Jarak.", {t:"motion", kind:"vtArea", lbl:"Luas = Jarak"}],
+          ["Garis mengufuk pada graf laju-masa (v > 0) bermaksud:", "Laju seragam (pecutan 0)", "Objek berhenti", "Laju kekal pada nilai yang sama.", ["Objek masih bergerak tetapi tidak memecut."], "v > 0 malar → laju seragam.", {t:"motion", kind:"vtFlat", lbl:"Laju-Masa"}],
+          ["Kereta bergerak 120 km dalam 2 jam. Laju puratanya:", "60 km/j", "80 km/j", "Jarak ÷ Masa.", ["120 ÷ 2 = 60 km/j."], "Laju = Jarak ÷ Masa.", {t:"numCard", top:"Laju Purata", main:"120 km ÷ 2 j", sub:"km/j"}],
+          ["Laju bertambah dari 0 ke 20 m s⁻¹ dalam 4 saat. Pecutannya:", "5 m s⁻²", "10 m s⁻²", "(v − u) ÷ t.", ["(20 − 0) ÷ 4 = 5 m s⁻²."], "Unit pecutan: m s⁻².", {t:"motion", kind:"vt", lbl:"0 → 20 m/s (4s)"}],
+          ["Kecerunan negatif pada graf laju-masa menunjukkan:", "Nyahpecutan (laju turun)", "Berpatah balik", "Nilai laju semakin menurun menghampiri 0.", ["Kadar perubahan laju negatif = nyahpecutan."], "Nyahpecutan = pecutan bernilai negatif.", {t:"motion", kind:"vtDec", lbl:"Laju-Masa"}],
+          ["Kecerunan negatif pada graf jarak-masa menunjukkan:", "Berpatah balik ke titik asal", "Nyahpecutan", "Jarak dari titik mula semakin berkurang.", ["Objek bergerak balik menuju ke titik permulaan."], "Arah gerakan terbalik pada graf jarak-masa.", {t:"motion", kind:"dtBack", lbl:"Jarak-Masa"}],
+          ["Objek bergerak pada laju malar 12 m s⁻¹ selama 5 s. Jarak:", "60 m", "17 m", "Luas segi empat = laju × masa.", ["12 × 5 = 60 m."], "Jarak = Laju × Masa.", {t:"motion", kind:"vtFlat", lbl:"12 m/s × 5 s"}],
+          ["Graf laju-masa membentuk segi tiga (tapak 6 s, tinggi 10 m s⁻¹). Jarak:", "30 m", "60 m", "Luas Δ = ½ × tapak × tinggi.", ["½ × 6 × 10 = 30 m."], "Jangan lupa darab ½ untuk bentuk segi tiga!", {t:"motion", kind:"vtArea", lbl:"½ × 6 × 10"}],
+          ["Graf laju-masa trapezium: sisi selari 8 & 12 m s⁻¹, masa 4 s. Jarak:", "40 m", "80 m", "Luas trapezium = ½(a + b)t.", ["½(8 + 12)(4) = ½(20)(4) = 40 m."], "Guna rumus luas trapezium untuk pecutan seragam.", {t:"numCard", top:"Luas Trapezium", main:"½(8 + 12) × 4", sub:"Jarak (m)"}],
+          ["Tukarkan 72 km/j kepada m s⁻¹.", "20 m s⁻¹", "25 m s⁻¹", "Bahagi dengan 3.6.", ["72 ÷ 3.6 = 20 m s⁻¹."], "km/j → m s⁻¹ : bahagi 3.6.", {t:"numCard", top:"Tukar Unit Laju", main:"72 km/j", sub:"÷ 3.6"}],
+          ["Laju turun dari 30 ke 10 m s⁻¹ dalam 5 s. Kadar perubahan laju:", "−4 m s⁻²", "+4 m s⁻²", "(Laju akhir − laju awal) ÷ masa.", ["(10 − 30) ÷ 5 = −20 ÷ 5 = −4 m s⁻²."], "Kadar perubahan laju mengekalkan tanda negatif.", {t:"motion", kind:"vtDec", lbl:"30 → 10 (5s)"}],
+          ["Jarak 150 km dalam 3 jam memandu + 30 minit rehat. Laju purata:", "42.9 km/j", "50 km/j", "Jumlah masa TERMASUK masa rehat (3.5 jam)!", ["150 ÷ 3.5 ≈ 42.86 ≈ 42.9 km/j."], "Masa berhenti wajib dimasukkan dalam jumlah masa.", {t:"numCard", top:"Laju Purata", main:"150 ÷ 3.5 jam", sub:"Termasuk rehat"}],
+          ["Persilangan dua graf jarak-masa bermaksud kedua-dua objek:", "Di kedudukan & masa sama", "Berhenti serentak", "Mereka bertemu atau memotong antara satu sama lain.", ["Nilai masa (t) dan jarak (s) adalah sama."], "Titik persilangan = saat pertemuan.", {t:"motion", kind:"dtCross", lbl:"Persilangan"}],
+          ["Rumus bagi laju purata ialah:", "Jumlah jarak ÷ Jumlah masa", "(Laju awal + laju akhir) ÷ 2", "Sentiasa guna jumlah keseluruhan.", ["Laju purata = Σ jarak ÷ Σ masa."], "Jangan puratakan dua kelajuan secara terus.", {t:"numCard", top:"Rumus Laju Purata", main:"Σ Jarak / Σ Masa", sub:"Konsep asas"}],
+          ["Tukarkan 10 m s⁻¹ kepada km/j.", "36 km/j", "3.6 km/j", "Darab dengan 3.6.", ["10 × 3.6 = 36 km/j."], "m s⁻¹ → km/j : darab 3.6.", {t:"numCard", top:"Tukar Unit Laju", main:"10 m s⁻¹", sub:"× 3.6"}],
+          ["Pada graf jarak-masa, garis yang lebih curam bermaksud:", "Laju lebih tinggi", "Laju lebih rendah", "Kecerunan besar = laju besar.", ["Semakin besar nilai kecerunan, semakin laju pergerakan."], "Curam ↑ ⇒ Laju ↑.", {t:"motion", kind:"dt", lbl:"Lebih Curam"}],
+          ["Pada graf laju-masa, v = 10 m s⁻¹ malar dari t = 0 ke t = 4 s. Jarak:", "40 m", "0 m", "Objek sedang bergerak pada laju 10 m s⁻¹!", ["Luas = 10 × 4 = 40 m."], "Garis mendatar pada v-t bukan bermaksud pegun.", {t:"motion", kind:"vtFlat", lbl:"v=10, t=4s"}]
+        ]
+      },
+      {
+        id: "serakan",
+        title: "Sukatan Serakan Data Tak Terkumpul",
+        shortTitle: "Sukatan Serakan",
+        emoji: "📉",
+        grad: "linear-gradient(135deg, #06b6d4 0%, #0e7490 100%)",
+        color: "#06b6d4",
+        formula: "Julat = Maks − Min | JAK = Q₃ − Q₁ | Sisihan Piawai: σ = √Varians",
+        notes: [
+          "Susun data secara menaik sebelum mencari median (Q₂), Q₁ dan Q₃.",
+          "Julat antara kuartil (JAK) tidak dipengaruhi nilai pencilan/ekstrem.",
+          "Sisihan piawai kecil bermaksud data lebih konsisten / seragam.",
+          "Tambah/tolak pemalar k tidak mengubah serakan; darab k → σ didarab k, varians didarab k²."
+        ],
+        qs: [
+          ["Rumus julat bagi data tak terkumpul ialah:", "Nilai terbesar − Nilai terkecil", "Q₃ − Q₁", "Q₃ − Q₁ ialah julat antara kuartil.", ["Julat = Maksimum − Minimum."], "Julat mengukur serakan paling ringkas.", {t:"boxplot", lbl:"Julat = Maks − Min"}],
+          ["Julat bagi set data: 4, 7, 12, 9, 15 ialah:", "11", "10", "Cari nilai paling besar dan paling kecil.", ["Maks = 15, Min = 4.", "Julat = 15 − 4 = 11."], "Tidak perlu susun semua data untuk julat.", {t:"dataPills", vals:[4,7,12,9,15], label:"15 − 4 = ?"}],
+          ["Rumus julat antara kuartil (JAK) ialah:", "Q₃ − Q₁", "Q₃ + Q₁", "Beza antara kuartil ketiga dan kuartil pertama.", ["JAK = Q₃ − Q₁."], "JAK mewakili serakan 50% data tengah.", {t:"boxplot", lbl:"Q₃ − Q₁"}],
+          ["Data tersusun: 2, 4, 6, 8, 10, 12, 14. Nilai median (Q₂)?", "8", "6", "Nilai tepat di tengah-tengah 7 data.", ["Kedudukan tengah = data ke-4, iaitu 8."], "Q₂ membahagi data kepada 2 bahagian sama.", {t:"dataPills", vals:[2,4,6,8,10,12,14], label:"Median Q₂"}],
+          ["Daripada 2, 4, 6, 8, 10, 12, 14, nilai Q₁ ialah:", "4", "6", "Ambil median separuh bawah {2, 4, 6}.", ["Tengah bagi {2, 4, 6} ialah 4."], "Q₁ = median bahagian kiri Q₂.", {t:"dataPills", vals:[2,4,6], label:"Separuh Bawah (Q₁)"}],
+          ["Daripada 2, 4, 6, 8, 10, 12, 14, nilai Q₃ ialah:", "12", "10", "Ambil median separuh atas {10, 12, 14}.", ["Tengah bagi {10, 12, 14} ialah 12."], "Q₃ = median bahagian kanan Q₂.", {t:"dataPills", vals:[10,12,14], label:"Separuh Atas (Q₃)"}],
+          ["Julat antara kuartil bagi 2, 4, 6, 8, 10, 12, 14 ialah:", "8", "12", "Q₃ = 12 dan Q₁ = 4.", ["JAK = 12 − 4 = 8."], "JAK = Q₃ − Q₁.", {t:"boxplot", lbl:"12 − 4 = ?"}],
+          ["Jika varians (σ²) ialah 16, berapakah sisihan piawai (σ)?", "4", "256", "Sisihan piawai = punca kuasa dua varians.", ["σ = √16 = 4."], "Varians = σ² | Sisihan piawai = √varians.", {t:"numCard", top:"Varians → σ", main:"σ = √16", sub:"Punca kuasa dua"}],
+          ["Jika sisihan piawai (σ) ialah 5, berapakah varians (σ²)?", "25", "10", "Kuasa duakan sisihan piawai.", ["σ² = 5² = 25."], "Jangan darab 2; mesti kuasa dua!", {t:"numCard", top:"σ → Varians", main:"σ² = 5²", sub:"Kuasa dua"}],
+          ["Semakin kecil nilai sisihan piawai, taburan data adalah:", "Lebih konsisten", "Lebih terserak", "Sisihan kecil bermaksud data rapat dengan min.", ["Data yang berdekatan antara satu sama lain = lebih konsisten."], "Atlet dengan σ paling kecil adalah paling stabil.", {t:"compare", left:"σ kecil", right:"σ besar", label:"Konsistensi Data"}],
+          ["Nilai ekstrem (pencilan) memberi kesan paling besar kepada:", "Julat", "Julat antara kuartil", "Julat bergantung terus kepada Maks dan Min.", ["Jika ada satu nilai terlalu besar/kecil, julat melonjak tinggi."], "JAK lebih tahan terhadap pencilan.", {t:"boxplot", lbl:"Kesan Pencilan"}],
+          ["Dalam plot kotak (box plot), panjang kotak mewakili:", "Julat antara kuartil", "Julat", "Kotak bermula dari Q₁ hingga Q₃.", ["Panjang kotak = Q₃ − Q₁ = JAK."], "Misai kiri ke Min; misai kanan ke Maks.", {t:"boxplot", lbl:"Panjang Kotak"}],
+          ["Jika setiap nilai data ditambah 5, apakah berlaku kepada julat?", "Kekal sama", "Bertambah 5", "Kedua-dua Maks dan Min naik 5.", ["(Maks+5) − (Min+5) = Maks − Min."], "Tambah/tolak pemalar tidak mengubah serakan!", {t:"numCard", top:"Transformasi Data", main:"x + 5", sub:"Kesan pada Julat"}],
+          ["Jika setiap nilai data didarab 2, sisihan piawai menjadi:", "2 kali ganda", "Kekal sama", "Serakan berubah ikut faktor darab.", ["σ baharu = 2 × σ asal."], "Darab k ⇒ julat, JAK & σ didarab k.", {t:"numCard", top:"Transformasi Data", main:"2 × x", sub:"Kesan pada σ"}],
+          ["Jika setiap nilai data didarab 3, varians menjadi berapa kali ganda?", "9 kali ganda", "3 kali ganda", "Varians berkadar kuasa dua (k²).", ["Varians baharu = 3² × varians asal = 9 kali ganda."], "Darab k ⇒ varians didarab k².", {t:"numCard", top:"Transformasi Varians", main:"3 × x", sub:"3² = 9 kali"}],
+          ["Cari varians bagi set data: 2, 4, 6.", "2.67", "4.00", "Min = 4. Kira purata kuasa dua sisihan dari min.", ["((2−4)² + (4−4)² + (6−4)²) ÷ 3.", "= (4 + 0 + 4) ÷ 3 = 8/3 ≈ 2.67."], "σ² = ∑(x − x̄)² / N.", {t:"dataPills", vals:[2,4,6], label:"Min = 4, σ² = ?"}],
+          ["Apakah julat bagi data: 10, 10, 10, 10?", "0", "10", "Tiada sebarang perbezaan antara data.", ["10 − 10 = 0."], "Data seragam sepenuhnya mempunyai serakan 0.", {t:"dataPills", vals:[10,10,10,10], label:"10 − 10"}],
+          ["Hitung min bagi data: 15, 18, 22, 25, 30.", "22", "20", "Jumlahkan kesemua 5 nilai dan bahagi 5.", ["(15+18+22+25+30) ÷ 5 = 110 ÷ 5 = 22."], "Min = ∑x ÷ N.", {t:"dataPills", vals:[15,18,22,25,30], label:"Cari Min"}],
+          ["Kumpulan A (σ = 1.2) vs Kumpulan B (σ = 3.8). Siapa lebih konsisten?", "Kumpulan A", "Kumpulan B", "Pilih sisihan piawai paling rendah.", ["1.2 < 3.8 ⇒ Kumpulan A lebih konsisten/seragam."], "Nilai σ kecil = prestasi stabil.", {t:"compare", left:"σ = 1.2", right:"σ = 3.8", label:"Lebih Konsisten?"}],
+          ["Plot titik (dot plot) paling sesuai digunakan untuk memaparkan:", "Kekerapan data bersaiz kecil", "Hubungan dua pemboleh ubah", "Setiap titik mewakili satu nilai data.", ["Plot titik jelas menunjukkan taburan, mod & julat data kecil."], "Taburan data mudah dilihat secara visual.", {t:"numCard", top:"Perwakilan Data", main:"• • • •", sub:"Plot Titik"}]
+        ]
+      },
+      {
+        id: "bergabung",
+        title: "Kebarangkalian Peristiwa Bergabung",
+        shortTitle: "Kebarangkalian Bergabung",
+        emoji: "🎲",
+        grad: "linear-gradient(135deg, #a855f7 0%, #7e22ce 100%)",
+        color: "#a855f7",
+        formula: "Tak Bersandar (DAN): P(A∩B) = P(A)×P(B) | Saling Eksklusif (ATAU): P(A∪B) = P(A)+P(B)",
+        notes: [
+          "Peristiwa tak bersandar: dengan pemulangan / dua objek berbeza → darab kebarangkalian.",
+          "Peristiwa bersandar: tanpa pemulangan → penyebut berkurang 1 pada cabutan kedua.",
+          "Saling eksklusif: P(A ∩ B) = 0 (tidak boleh berlaku serentak).",
+          "Tak saling eksklusif: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)."
+        ],
+        qs: [
+          ["Bagi dua peristiwa tak bersandar A dan B, P(A dan B) =", "P(A) × P(B)", "P(A) + P(B)", "'DAN' menggunakan operasi darab.", ["P(A ∩ B) = P(A) × P(B)."], "DAN = × | ATAU = +.", {t:"tree", a:"P(A)", b:"P(B)", lbl:"A dan B"}],
+          ["Bagi dua peristiwa saling eksklusif A dan B, P(A atau B) =", "P(A) + P(B)", "P(A) × P(B)", "'ATAU' menggunakan operasi tambah.", ["P(A ∪ B) = P(A) + P(B)."], "Saling eksklusif tiada pertindihan.", {t:"venn", mode:"disjoint", lbl:"P(A atau B)"}],
+          ["Baling dua syiling adil. Kebarangkalian dapat kedua-dua Angka (A, A)?", "1/4", "1/2", "Ruang sampel: {AA, AG, GA, GG}.", ["P(AA) = 1/2 × 1/2 = 1/4."], "1 daripada 4 kesudahan.", {t:"tree", a:"1/2", b:"1/2", lbl:"(A, A)"}],
+          ["Baling dadu dan syiling. P(nombor genap DAN Gambar)?", "1/4", "1/6", "P(genap) = 3/6 = 1/2; P(Gambar) = 1/2.", ["1/2 × 1/2 = 1/4."], "Dadu dan syiling ialah peristiwa tak bersandar.", {t:"tree", a:"1/2", b:"1/2", lbl:"Genap & G"}],
+          ["P(A) = 0.4, P(B) = 0.5 (tak bersandar). Cari P(A ∩ B).", "0.2", "0.9", "Darabkan kedua-dua nilai.", ["0.4 × 0.5 = 0.20 = 0.2."], "Perhatikan hasil darab ≤ kedua-dua nilai.", {t:"numCard", top:"Tak Bersandar", main:"0.4 × 0.5", sub:"P(A ∩ B)"}],
+          ["Dadu adil dibaling dua kali. P(dapat 6 dua kali)?", "1/36", "1/12", "1/6 × 1/6.", ["P(6, 6) = 1/6 × 1/6 = 1/36."], "36 jumlah kesudahan dua dadu.", {t:"dice", face:6, label:"6 & 6"}],
+          ["Bagi dua peristiwa saling eksklusif, nilai P(A ∩ B) ialah:", "0", "1", "Kedua-dua peristiwa tidak mungkin berlaku serentak.", ["Tiada kesudahan sepunya → P(A ∩ B) = 0."], "Contoh: dapat nombor genap & ganjil serentak.", {t:"venn", mode:"disjoint", lbl:"P(A ∩ B) = ?"}],
+          ["Beg ada 3 merah, 2 biru. Ambil 2 guli DENGAN pemulangan. P(2 merah)?", "9/25", "3/10", "Bilangan kekal 5 pada cabutan kedua.", ["P(M, M) = 3/5 × 3/5 = 9/25."], "Dengan pemulangan = peristiwa tak bersandar.", {t:"marbles", c1:"#ef4444", n1:3, c2:"#3b82f6", n2:2}],
+          ["Beg ada 3 merah, 2 biru. Ambil 2 guli TANPA pemulangan. P(2 merah)?", "3/10", "9/25", "Baki merah jadi 2 dan jumlah jadi 4!", ["3/5 × 2/4 = 6/20 = 3/10."], "Tanpa pemulangan = peristiwa bersandar.", {t:"tree", a:"3/5", b:"2/4", lbl:"Tanpa Pulang"}],
+          ["Pilih sekeping kad 1–10. P(gandaan 3 atau gandaan 4)?", "1/2", "3/10", "Senaraikan: {3, 6, 9} dan {4, 8}.", ["Tiada ulangan (saling eksklusif).", "(3 + 2)/10 = 5/10 = 1/2."], "Kira bilangan unsur yang memenuhi syarat.", {t:"numCard", top:"Kad 1–10", main:"×3 atau ×4", sub:"{3,4,6,8,9}"}],
+          ["Jika P(Hujan) = 0.3, apakah P(Tidak hujan)?", "0.7", "0.3", "Jumlah kebarangkalian peristiwa pelengkap = 1.", ["1 − 0.3 = 0.7."], "P(A') = 1 − P(A).", {t:"pctMeter", pct:70, label:"1 − 0.3 = ?"}],
+          ["Untuk peristiwa tak saling eksklusif, P(A ∪ B) =", "P(A) + P(B) − P(A ∩ B)", "P(A) + P(B)", "Tolak bahagian pertindihan!", ["P(A ∪ B) = P(A) + P(B) − P(A ∩ B)."], "Sama seperti prinsip rumus kesatuan set.", {t:"venn", mode:"union", lbl:"Tak Eksklusif"}],
+          ["P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.1. Cari P(A ∪ B).", "0.8", "0.9", "0.5 + 0.4 − 0.1.", ["0.5 + 0.4 − 0.1 = 0.8."], "Elak mengira 0.1 dua kali.", {t:"numCard", top:"Tak Eksklusif", main:"0.5+0.4−0.1", sub:"P(A ∪ B)"}],
+          ["Mengambil 2 guli berturut-turut TANPA pemulangan ialah peristiwa:", "Bersandar", "Tak bersandar", "Cabutan pertama mempengaruhi baki cabutan kedua.", ["Kebarangkalian kedua berubah → peristiwa bersandar."], "Dengan pemulangan = tak bersandar.", {t:"tree", a:"n", b:"n−1", lbl:"Jenis Peristiwa"}],
+          ["Baling dadu sekali. P(nombor 2 atau 5)?", "1/3", "1/6", "1/6 + 1/6.", ["2/6 = 1/3."], "Saling eksklusif → tambah terus.", {t:"dice", face:6, label:"2 atau 5"}],
+          ["Bilangan kesudahan mungkin bagi lambungan 3 syiling ialah:", "8", "6", "2 × 2 × 2.", ["2³ = 8 kesudahan."], "Setiap syiling ada 2 kesudahan.", {t:"numCard", top:"Ruang Sampel", main:"3 Syiling (2³)", sub:"n(S) = ?"}],
+          ["Bilangan kesudahan mungkin apabila 2 dadu adil dilambung ialah:", "36", "12", "6 × 6.", ["6² = 36 kesudahan."], "Darab bilangan muka setiap dadu.", {t:"dice", face:6, label:"2 Dadu"}],
+          ["P(Ali lulus) = 4/5, P(Abu lulus) = 3/4. P(kedua-dua lulus)?", "3/5", "7/9", "Darab kedua-dua pecahan.", ["4/5 × 3/4 = 12/20 = 3/5."], "Dua calon berbeza → tak bersandar.", {t:"tree", a:"4/5", b:"3/4", lbl:"Kedua-dua Lulus"}],
+          ["P(Ali lulus) = 4/5, P(Abu lulus) = 3/4. P(kedua-dua gagal)?", "1/20", "1/9", "Cari P(gagal) dahulu: 1/5 dan 1/4.", ["P(Ali gagal) = 1/5; P(Abu gagal) = 1/4.", "1/5 × 1/4 = 1/20."], "Pelengkap: gagal = 1 − lulus.", {t:"tree", a:"1/5", b:"1/4", lbl:"Kedua-dua Gagal"}],
+          ["Jumlah kebarangkalian semua cabang yang keluar dari satu nod pokok ialah:", "1", "0.5", "Semua kemungkinan mesti berjumlah 100%.", ["Jumlah cabang pada setiap nod = 1."], "Guna sifat ini untuk mencari cabang yang hilang!", {t:"tree", a:"p", b:"1−p", lbl:"Jumlah Cabang"}]
+        ]
+      },
+      {
+        id: "kewangan",
+        title: "Matematik Pengguna: Pengurusan Kewangan",
+        shortTitle: "Pengurusan Kewangan",
+        emoji: "💰",
+        grad: "linear-gradient(135deg, #f97316 0%, #c2410c 100%)",
+        color: "#f97316",
+        formula: "Aliran Tunai = Pendapatan − Perbelanjaan | SMART: Khusus, Boleh Diukur, Boleh Dicapai, Realistik, Tempoh",
+        notes: [
+          "5 langkah pengurusan kewangan: (1) Matlamat (2) Nilai kedudukan (3) Pelan (4) Laksana (5) Semak & nilai.",
+          "Pendapatan aktif = gaji/elaun/komisen. Pendapatan pasif = sewa/dividen/faedah simpanan.",
+          "Perbelanjaan tetap = jumlah sama tiap bulan (sewa, ansuran). Tidak tetap = berubah (petrol, bil elektrik).",
+          "Aliran tunai positif = lebihan; aliran tunai negatif = defisit."
+        ],
+        qs: [
+          ["Huruf 'S' dalam matlamat kewangan SMART bermaksud:", "Specific (Khusus)", "Simple (Mudah)", "Matlamat mesti jelas apa yang hendak dicapai.", ["S = Specific (Khusus), contoh: simpan RM1 000 untuk beli basikal."], "SMART bermula dengan matlamat yang jelas.", {t:"finance", title:"S.M.A.R.T", line1:"S = ?", badge:"Matlamat"}],
+          ["Huruf 'M' dalam SMART bermaksud:", "Measurable (Boleh diukur)", "Monthly (Bulanan)", "Ada nilai wang yang tepat.", ["M = Measurable — jumlah RM boleh diukur dengan jelas."], "Contoh: RM2 400 (boleh diukur).", {t:"finance", title:"S.M.A.R.T", line1:"M = ?", badge:"Nilai RM"}],
+          ["Huruf 'A' dalam SMART bermaksud:", "Attainable (Boleh dicapai)", "Automatic", "Mampu dicapai mengikut sumber semasa.", ["A = Attainable (Boleh dicapai dengan usaha realistik)."], "Jangan tetapkan target mustahil.", {t:"finance", title:"S.M.A.R.T", line1:"A = ?", badge:"Mampu Capai"}],
+          ["Huruf 'R' dalam SMART bermaksud:", "Realistic (Realistik)", "Risky", "Selari dengan pendapatan & perbelanjaan.", ["R = Realistic (Bersifat realistik & munasabah)."], "Seimbang dengan gaya hidup.", {t:"finance", title:"S.M.A.R.T", line1:"R = ?", badge:"Munasabah"}],
+          ["Huruf 'T' dalam SMART bermaksud:", "Time-bound (Tempoh masa)", "Total", "Ada tarikh sasaran siap.", ["T = Time-bound — contoh: dalam tempoh 6 bulan."], "Tempoh masa membantu disiplin menabung.", {t:"finance", title:"S.M.A.R.T", line1:"T = ?", badge:"Tempoh"}],
+          ["Yang manakah contoh pendapatan AKTIF?", "Gaji bulanan", "Dividen saham", "Perlu bekerja secara langsung untuk mendapatkannya.", ["Gaji memerlukan tenaga & masa bekerja → pendapatan aktif."], "Dividen & sewa = pendapatan pasif.", {t:"compare", left:"Gaji", right:"Dividen", label:"Pendapatan Aktif"}],
+          ["Yang manakah contoh pendapatan PASIF?", "Sewa rumah / dividen", "Elaun kerja lebih masa", "Wang bekerja untuk anda tanpa usaha harian berterusan.", ["Sewa rumah dan dividen diterima secara berkala → pasif."], "Pendapatan pasif membina kestabilan kewangan.", {t:"compare", left:"Sewa", right:"Kerja Lebih", label:"Pendapatan Pasif"}],
+          ["Sewa rumah dan ansuran kereta merupakan contoh:", "Perbelanjaan tetap", "Perbelanjaan tidak tetap", "Jumlahnya tetap setiap bulan.", ["Amaun sama dan wajib dibayar setiap bulan → tetap."], "Mudah dirancang dalam bajet bulanan.", {t:"finance", title:"PERBELANJAAN", line1:"Sewa & Ansuran", badge:"Tetap"}],
+          ["Bil elektrik dan kos petrol merupakan contoh:", "Perbelanjaan tidak tetap", "Perbelanjaan tetap", "Nilai berbeza bergantung kepada penggunaan.", ["Berubah setiap bulan → tidak tetap."], "Boleh dikawal untuk menjimatkan wang.", {t:"finance", title:"PERBELANJAAN", line1:"Elektrik & Petrol", badge:"Berubah"}],
+          ["Formula aliran tunai bulanan ialah:", "Pendapatan − Perbelanjaan", "Aset + Liabiliti", "Baki wang tunai selepas semua bayaran.", ["Aliran Tunai = Jumlah Pendapatan − Jumlah Perbelanjaan."], "Positif (+) = Lebihan | Negatif (−) = Defisit.", {t:"finance", title:"ALIRAN TUNAI", line1:"Masuk − Keluar", badge:"Rumus"}],
+          ["Pendapatan RM4 000, perbelanjaan RM3 400. Aliran tunai ialah:", "Positif RM600", "Negatif RM600", "4 000 − 3 400.", ["RM4 000 − RM3 400 = +RM600 (lebihan)."], "Aliran tunai positif boleh disimpan.", {t:"finance", title:"LEBIHAN", line1:"RM4 000 − RM3 400", badge:"+RM600"}],
+          ["Pendapatan RM2 500, perbelanjaan RM2 800. Aliran tunai ialah:", "Negatif RM300", "Positif RM300", "Belanja melebihi pendapatan!", ["RM2 500 − RM2 800 = −RM300 (defisit)."], "Kurangkan belanja tidak perlu untuk pulihkan defisit.", {t:"finance", title:"DEFISIT", line1:"RM2 500 − RM2 800", badge:"−RM300"}],
+          ["Menyimpan 10% daripada gaji RM3 200 bersamaan:", "RM320", "RM32", "10/100 × 3 200.", ["0.1 × RM3 200 = RM320."], "Prinsip simpanan: asingkan 10% sebelum berbelanja.", {t:"finance", title:"SIMPANAN 10%", line1:"RM3 200 × 10%", badge:"RM320"}],
+          ["Dana kecemasan sebaiknya disimpan dalam bentuk:", "Tunai / simpanan mudah cair", "Tanah ladang", "Mesti boleh dikeluarkan segera apabila kecemasan.", ["Akaun simpanan mudah diakses bila-bila masa."], "Dana kecemasan disyorkan 3–6 bulan perbelanjaan.", {t:"compare", left:"Akaun Bank", right:"Tanah", label:"Dana Kecemasan"}],
+          ["Mahu beli komputer riba RM2 400 dalam 6 bulan. Simpanan sebulan:", "RM400", "RM600", "Bahagi RM2 400 dengan 6 bulan.", ["RM2 400 ÷ 6 = RM400 sebulan."], "Matlamat RM ÷ Tempoh bulan = Simpanan bulanan.", {t:"finance", title:"TARGET SIMPAN", line1:"RM2 400 ÷ 6 bln", badge:"RM400/bln"}],
+          ["Inflasi menyebabkan kuasa beli wang dari masa ke masa:", "Menurun", "Meningkat", "Harga barang naik menyebabkan RM yang sama beli lebih sedikit.", ["Kuasa beli wang menyusut akibat inflasi."], "Pelaburan membantu menewaskan kadar inflasi.", {t:"numCard", top:"Kesan Inflasi", main:"Harga ↑", sub:"Kuasa beli ↓"}],
+          ["Matlamat kewangan jangka pendek biasanya mengambil tempoh:", "Kurang daripada 1 tahun", "Lebih daripada 5 tahun", "Contoh: membeli telefon atau buku.", ["Jangka pendek: < 1 tahun. Jangka panjang: > 5 tahun."], "Rancang tempoh selari jenis matlamat.", {t:"finance", title:"TEMPOH", line1:"Jangka Pendek", badge:"< 1 Tahun"}],
+          ["Matlamat membeli rumah dalam 10 tahun ialah matlamat:", "Jangka panjang", "Jangka pendek", "Tempoh melebihi 5 tahun.", ["10 tahun > 5 tahun → jangka panjang."], "Pelan pelaburan sesuai untuk jangka panjang.", {t:"finance", title:"TEMPOH", line1:"10 Tahun Beli Rumah", badge:"Jangka Panjang"}],
+          ["Apakah kesan utama aliran tunai negatif berterusan?", "Hutang bertambah", "Simpanan cepat meningkat", "Defisit memaksa pinjaman dibuat.", ["Belanja > Pendapatan secara berterusan menyebabkan hutang meningkat."], "Sentiasa kawal perbelanjaan tidak tetap.", {t:"numCard", top:"Risiko Defisit", main:"Aliran Tunai < 0", sub:"Kesan berterusan"}],
+          ["Langkah PERTAMA dalam proses pengurusan kewangan ialah:", "Menetapkan matlamat kewangan", "Menyemak kemajuan", "Perlu tahu hala tuju sebelum merancang.", ["Langkah 1: Menetapkan matlamat kewangan."], "Menyemak kemajuan ialah langkah terakhir (ke-5).", {t:"finance", title:"LANGKAH 1", line1:"Proses Kewangan", badge:"Matlamat"}]
+        ]
+      },
+      {
+        id: "data",
+        title: "Pengurusan Data & Kebolehjadian",
+        shortTitle: "Data & Kebolehjadian",
+        emoji: "📊",
+        grad: "linear-gradient(135deg, #10b981 0%, #047857 100%)",
+        color: "#10b981",
+        formula: "Carta Pai: 100% = 360° | Min = ∑x ÷ n | Median = Tengah | Mod = Terkerap",
+        notes: [
+          "Susun data menaik sebelum mencari median.",
+          "Sudut sektor carta pai = (Peratus ÷ 100) × 360°.",
+          "Kebarangkalian berada antara 0 (mustahil) hingga 1 (pasti)."
+        ],
+        qs: [
+          ["Carta pai ada 120 murid. 25% pilih Sains. Bilangan murid?", "30 orang", "25 orang", "25% = 1/4 daripada 120.", ["1/4 × 120 = 30 orang murid."], "25% = suku daripada jumlah keseluruhan.", {t:"pie", pct:25, label:"25% × 120"}],
+          ["Sudut sektor carta pai bagi 40% ialah:", "144°", "120°", "0.4 × 360°.", ["(40/100) × 360° = 144°."], "1% bersamaan 3.6° dalam carta pai.", {t:"pie", pct:40, label:"40% = ?°"}],
+          ["Cari mod bagi set data: 3, 5, 7, 5, 8, 5, 3.", "5", "3", "Nilai paling kerap muncul.", ["5 muncul 3 kali; 3 muncul 2 kali. Mod = 5."], "Mod = kekerapan tertinggi.", {t:"dataPills", vals:[3,5,7,5,8,5,3], label:"Cari Mod"}],
+          ["Cari median bagi data: 12, 4, 9, 15, 7.", "9", "12", "SUSUN menaik dahulu!", ["Susunan: 4, 7, 9, 12, 15.", "Nilai tengah = 9."], "Jangan ambil tengah sebelum menyusun data!", {t:"dataPills", vals:[4,7,9,12,15], label:"Median"}],
+          ["Hitung min bagi data: 8, 12, 16, 20.", "14", "15", "Tambah semua dan bahagi 4.", ["(8 + 12 + 16 + 20) ÷ 4 = 56 ÷ 4 = 14."], "Min = Jumlah ÷ Bilangan.", {t:"dataPills", vals:[8,12,16,20], label:"Min"}],
+          ["Beg ada 8 bola merah & 2 biru. Kebolehjadian dapat bola biru?", "Kecil kemungkinan", "Sama kemungkinan", "Hanya 2 daripada 10 bola berwarna biru.", ["2/10 = 20% → Kecil kemungkinan."], "50% = sama kemungkinan.", {t:"marbles", c1:"#ef4444", n1:8, c2:"#3b82f6", n2:2}],
+          ["Dadu adil dibaling. Kebarangkalian dapat nombor kurang dari 5?", "2/3", "1/2", "Nombor < 5 ialah {1, 2, 3, 4}.", ["4 daripada 6 muka = 4/6 = 2/3."], "Ringkaskan pecahan ke bentuk termudah.", {t:"dice", face:4, label:"Nombor < 5"}],
+          ["Peristiwa yang PASTI berlaku mempunyai kebarangkalian:", "1", "0", "0 = Mustahil, 1 = Pasti.", ["100% = 1."], "Skala kebarangkalian: 0 ≤ P(A) ≤ 1.", {t:"pctMeter", pct:100, label:"Pasti = ?"}],
+          ["Sudut sektor bagi 1/3 data dalam carta pai ialah:", "120°", "90°", "1/3 × 360°.", ["360° ÷ 3 = 120°."], "1/4 = 90°, 1/3 = 120°, 1/2 = 180°.", {t:"pie", pct:33, label:"⅓ × 360°"}],
+          ["Skor 5 ujian: 70, 80, 90, 60, 100. Berapakah julat skor?", "40", "30", "Skor tertinggi − skor terendah.", ["100 − 60 = 40."], "Julat = Maks − Min.", {t:"dataPills", vals:[60,70,80,90,100], label:"100 − 60"}]
+        ]
+      }
+    ];
+
+    /* Tukar & seimbangkan posisi A/B secara deterministik (~50% A, ~50% B) */
+    const topics = rawTopics.map((t, ti) => ({
+      ...t,
+      questions: t.qs.map((row, qi) => {
+        const [q, rightAns, wrongAns, hint, steps, note, vis] = row;
+        const swap = (ti * 31 + qi * 17) % 2 === 1;
+        return {
+          q,
+          a: swap ? wrongAns : rightAns,
+          b: swap ? rightAns : wrongAns,
+          ans: swap ? "B" : "A",
+          hint, steps, note, vis
+        };
+      })
+    }));
+
+    /* =====================================================================
+       3. PENGURUSAN STATE & LOCALSTORAGE
+       ===================================================================== */
+    const STORAGE_KEY = "kuiz_3d_matematik_t4_v1";
+    let progress = loadProgress();
+    let currentView = "home";
+    let topicCarouselIndex = 0;
+    let activeTopicId = topics[0].id;
+    let activeQIndex = 0;
+    let flippedMap = {};
+
+    function loadProgress() {
+      try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch (e) {}
+      return {};
+    }
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+    }
+    function getAnswer(tid, qi) { return (progress[tid] && progress[tid][qi]) || null; }
+    function setAnswer(tid, qi, chosen, correct) {
+      if (!progress[tid]) progress[tid] = {};
+      progress[tid][qi] = { chosen, correct };
+      saveProgress();
+    }
+    function getTopicStats(tid) {
+      const t = topics.find(x => x.id === tid);
+      const total = t ? t.questions.length : 0;
+      let correct = 0, wrong = 0;
+      for (let i = 0; i < total; i++) {
+        const a = getAnswer(tid, i);
+        if (a) a.correct ? correct++ : wrong++;
+      }
+      return { correct, wrong, left: total - correct - wrong, total, answered: correct + wrong };
+    }
+    function getOverallStats() {
+      let correct = 0, wrong = 0, total = 0;
+      topics.forEach(t => { const s = getTopicStats(t.id); correct += s.correct; wrong += s.wrong; total += s.total; });
+      return { correct, wrong, left: total - correct - wrong, total, answered: correct + wrong };
+    }
+
+    /* =====================================================================
+       4. PENJANA GRAFIK SVG DINAMIK (TINGKATAN 4)
+       ===================================================================== */
+    function renderVisualSVG(vis, accent) {
+      if (!vis) return "";
+      const c = accent || "#6366f1";
+      switch (vis.t) {
+        case "parabola": {
+          const d = vis.up ? "M72 22 Q160 142 248 22" : "M72 108 Q160 -12 248 108";
+          const vy = vis.up ? 82 : 48;
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <line x1="36" y1="68" x2="284" y2="68" stroke="#94a3b8" stroke-width="1.8"/>
+            <line x1="160" y1="10" x2="160" y2="118" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="4 4"/>
+            <path d="${d}" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="160" cy="${vy}" r="5.5" fill="#f43f5e" stroke="#fff" stroke-width="2"/>
+            <rect x="94" y="102" width="132" height="22" rx="11" fill="#e0e7ff"/>
+            <text x="160" y="117" text-anchor="middle" font-size="11.5" font-weight="800" fill="#312e81">${vis.lbl}</text>
+          </svg>`;
+        }
+
+        case "numBase":
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <rect x="26" y="14" width="268" height="102" rx="20" fill="#0f172a"/>
+            <text x="44" y="36" font-size="11" font-weight="800" fill="#38bdf8">● ASAS NOMBOR</text>
+            <text x="160" y="76" text-anchor="middle" font-size="27" font-weight="900" fill="#f8fafc" font-family="monospace">${vis.val}</text>
+            <text x="160" y="100" text-anchor="middle" font-size="12.5" font-weight="700" fill="#94a3b8">${vis.sub}</text>
+          </svg>`;
+
+        case "logic":
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <rect x="108" y="10" width="104" height="22" rx="11" fill="${c}"/>
+            <text x="160" y="25" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">${vis.tag}</text>
+            <rect x="18" y="48" width="114" height="58" rx="16" fill="#ede9fe" stroke="${c}" stroke-width="2.5"/>
+            <text x="75" y="82" text-anchor="middle" font-size="14" font-weight="900" fill="#312e81">${vis.p}</text>
+            <text x="160" y="82" text-anchor="middle" font-size="15" font-weight="900" fill="${c}">${vis.op || "→"}</text>
+            <rect x="188" y="48" width="114" height="58" rx="16" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2.5"/>
+            <text x="245" y="82" text-anchor="middle" font-size="14" font-weight="900" fill="#0c4a6e">${vis.q}</text>
+          </svg>`;
+
+        case "venn": {
+          const id = "v" + Math.random().toString(36).slice(2, 7);
+          const bg = ["compA", "nor", "nand", "all"].includes(vis.mode) ? "#fbcfe8" : "#f8fafc";
+          if (vis.mode === "disjoint") {
+            return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+              <rect x="30" y="10" width="260" height="106" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+              <circle cx="110" cy="60" r="34" fill="#fce7f3" stroke="${c}" stroke-width="3"/>
+              <circle cx="210" cy="60" r="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="3"/>
+              <text x="110" y="65" text-anchor="middle" font-size="16" font-weight="900" fill="#9d174d">A</text>
+              <text x="210" y="65" text-anchor="middle" font-size="16" font-weight="900" fill="#1e40af">B</text>
+              <text x="160" y="107" text-anchor="middle" font-size="11.5" font-weight="800" fill="#334155">${vis.lbl}</text>
+            </svg>`;
+          }
+          if (vis.mode === "subset") {
+            return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+              <rect x="30" y="10" width="260" height="106" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+              <circle cx="160" cy="58" r="42" fill="#dbeafe" stroke="#3b82f6" stroke-width="3"/>
+              <circle cx="160" cy="60" r="22" fill="#f9a8d4" stroke="${c}" stroke-width="3"/>
+              <text x="160" y="65" text-anchor="middle" font-size="14" font-weight="900" fill="#831843">A</text>
+              <text x="190" y="39" font-size="13" font-weight="900" fill="#1e40af">B</text>
+              <text x="160" y="110" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">${vis.lbl}</text>
+            </svg>`;
+          }
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <defs><clipPath id="${id}"><circle cx="136" cy="58" r="36"/></clipPath></defs>
+            <rect x="30" y="10" width="260" height="106" rx="14" fill="${bg}" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="136" cy="58" r="36" fill="${["union","onlyA","all"].includes(vis.mode) ? "#f9a8d4" : "#ffffff"}" stroke="${c}" stroke-width="3"/>
+            <circle cx="184" cy="58" r="36" fill="${["union","all"].includes(vis.mode) ? "#f9a8d4" : "#ffffff"}" fill-opacity="0.9" stroke="#3b82f6" stroke-width="3"/>
+            ${["intersect","nand"].includes(vis.mode) ? `<circle cx="184" cy="58" r="36" clip-path="url(#${id})" fill="${vis.mode==='intersect' ? '#ec4899' : '#ffffff'}"/>` : ""}
+            <text x="118" y="63" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">A</text>
+            <text x="202" y="63" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">B</text>
+            <text x="44" y="27" font-size="12" font-weight="900" fill="#475569">ξ</text>
+            <text x="160" y="109" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${vis.lbl}</text>
+          </svg>`;
+        }
+
+        case "graph": {
+          const pts = [[100,32],[220,32],[220,90],[100,90]];
+          let edges = `<line x1="100" y1="32" x2="220" y2="32" stroke="#0f766e" stroke-width="3"/>
+                       <line x1="220" y1="32" x2="220" y2="90" stroke="#0f766e" stroke-width="3"/>
+                       <line x1="100" y1="90" x2="220" y2="90" stroke="#0f766e" stroke-width="3"/>`;
+          if (vis.kind === "k4") {
+            edges += `<line x1="100" y1="32" x2="100" y2="90" stroke="#0f766e" stroke-width="3"/>
+                      <line x1="100" y1="32" x2="220" y2="90" stroke="#0f766e" stroke-width="2.5"/>
+                      <line x1="220" y1="32" x2="100" y2="90" stroke="#0f766e" stroke-width="2.5"/>`;
+          } else if (vis.kind === "loop") {
+            edges += `<circle cx="76" cy="32" r="20" fill="none" stroke="#f43f5e" stroke-width="3.2"/>`;
+          } else if (vis.kind === "dir") {
+            edges = `<line x1="100" y1="32" x2="206" y2="32" stroke="${c}" stroke-width="3.2"/>
+                     <polygon points="212,32 200,25 200,39" fill="${c}"/>
+                     <line x1="220" y1="32" x2="220" y2="76" stroke="${c}" stroke-width="3.2"/>
+                     <polygon points="220,82 213,70 227,70" fill="${c}"/>
+                     <line x1="220" y1="90" x2="114" y2="90" stroke="${c}" stroke-width="3.2"/>
+                     <polygon points="108,90 120,83 120,97" fill="${c}"/>`;
+          } else if (vis.kind === "weighted") {
+            edges += `<text x="160" y="25" text-anchor="middle" font-size="11" font-weight="900" fill="#be123c">5 km</text>
+                      <text x="242" y="65" text-anchor="middle" font-size="11" font-weight="900" fill="#be123c">8 km</text>
+                      <text x="160" y="103" text-anchor="middle" font-size="11" font-weight="900" fill="#be123c">4 km</text>`;
+          } else if (vis.kind === "iso") {
+            edges = `<line x1="100" y1="32" x2="220" y2="32" stroke="#0f766e" stroke-width="3"/>
+                     <circle cx="160" cy="86" r="10" fill="#f43f5e" stroke="#fff" stroke-width="2"/>`;
+          }
+          const nodes = vis.kind === "iso"
+            ? [[100,32],[220,32]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${c}" stroke="#fff" stroke-width="2"/>`).join("")
+            : pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">${["A","B","C","D"][i]}</text>`).join("");
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            ${edges}${nodes}
+            <text x="160" y="121" text-anchor="middle" font-size="12" font-weight="800" fill="#134e4a">${vis.lbl}</text>
+          </svg>`;
+        }
+
+        case "ineq": {
+          const poly = vis.above ? "60,104 260,22 60,22" : "60,104 260,22 260,104";
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="${poly}" fill="#fde68a" fill-opacity="0.72"/>
+            <line x1="60" y1="104" x2="260" y2="104" stroke="#0f172a" stroke-width="2"/>
+            <line x1="60" y1="104" x2="60" y2="14" stroke="#0f172a" stroke-width="2"/>
+            <line x1="60" y1="104" x2="260" y2="22" stroke="#d97706" stroke-width="3.5" ${vis.dash ? 'stroke-dasharray="7 5"' : ""}/>
+            <rect x="92" y="109" width="136" height="18" rx="9" fill="#fef3c7"/>
+            <text x="160" y="122" text-anchor="middle" font-size="11.5" font-weight="900" fill="#92400e">${vis.lbl}</text>
+          </svg>`;
+        }
+
+        case "motion": {
+          let shape = "";
+          if (vis.kind === "dt") shape = `<polyline points="56,100 180,26 260,26" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`;
+          if (vis.kind === "dtFlat") shape = `<polyline points="56,100 120,46 250,46" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`;
+          if (vis.kind === "dtBack") shape = `<polyline points="56,100 156,28 256,96" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`;
+          if (vis.kind === "dtCross") shape = `<line x1="56" y1="100" x2="256" y2="26" stroke="${c}" stroke-width="3.5"/><line x1="56" y1="30" x2="256" y2="98" stroke="#0ea5e9" stroke-width="3.5"/><circle cx="154" cy="64" r="5" fill="#0f172a"/>`;
+          if (vis.kind === "vt") shape = `<polyline points="56,100 240,26" fill="none" stroke="${c}" stroke-width="4"/>`;
+          if (vis.kind === "vtArea") shape = `<polygon points="56,100 196,26 196,100" fill="#fecdd3" stroke="${c}" stroke-width="3.5"/>`;
+          if (vis.kind === "vtFlat") shape = `<rect x="56" y="44" width="188" height="56" fill="#fecdd3" stroke="${c}" stroke-width="3"/>`;
+          if (vis.kind === "vtDec") shape = `<polyline points="56,26 244,98" fill="none" stroke="${c}" stroke-width="4"/>`;
+          const yLbl = vis.kind.startsWith("d") ? "s" : "v";
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <line x1="56" y1="100" x2="268" y2="100" stroke="#0f172a" stroke-width="2.2"/>
+            <line x1="56" y1="100" x2="56" y2="16" stroke="#0f172a" stroke-width="2.2"/>
+            <text x="44" y="24" font-size="12" font-weight="900" fill="#0f172a">${yLbl}</text>
+            <text x="276" y="104" font-size="12" font-weight="900" fill="#0f172a">t</text>
+            ${shape}
+            <text x="160" y="122" text-anchor="middle" font-size="12" font-weight="800" fill="#881337">${vis.lbl}</text>
+          </svg>`;
+        }
+
+        case "boxplot":
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <line x1="40" y1="60" x2="280" y2="60" stroke="#0f172a" stroke-width="3"/>
+            <line x1="40" y1="46" x2="40" y2="74" stroke="#0f172a" stroke-width="3"/>
+            <line x1="280" y1="46" x2="280" y2="74" stroke="#0f172a" stroke-width="3"/>
+            <rect x="104" y="34" width="116" height="52" rx="8" fill="#cffafe" stroke="${c}" stroke-width="3.5"/>
+            <line x1="158" y1="34" x2="158" y2="86" stroke="#be123c" stroke-width="3.5"/>
+            <text x="40" y="96" text-anchor="middle" font-size="10.5" font-weight="800">Min</text>
+            <text x="104" y="26" text-anchor="middle" font-size="11" font-weight="900" fill="#0e7490">Q₁</text>
+            <text x="158" y="26" text-anchor="middle" font-size="11" font-weight="900" fill="#be123c">Q₂</text>
+            <text x="220" y="26" text-anchor="middle" font-size="11" font-weight="900" fill="#0e7490">Q₃</text>
+            <text x="280" y="96" text-anchor="middle" font-size="10.5" font-weight="800">Maks</text>
+            <text x="160" y="119" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">${vis.lbl}</text>
+          </svg>`;
+
+        case "tree":
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <line x1="48" y1="62" x2="136" y2="34" stroke="${c}" stroke-width="3"/>
+            <line x1="48" y1="62" x2="136" y2="90" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="136" y1="34" x2="232" y2="20" stroke="${c}" stroke-width="3"/>
+            <line x1="136" y1="34" x2="232" y2="52" stroke="#94a3b8" stroke-width="2.5"/>
+            <circle cx="48" cy="62" r="7" fill="#0f172a"/>
+            <circle cx="136" cy="34" r="7" fill="${c}"/>
+            <circle cx="136" cy="90" r="6" fill="#94a3b8"/>
+            <text x="90" y="38" font-size="12" font-weight="900" fill="${c}">${vis.a}</text>
+            <text x="184" y="18" font-size="12" font-weight="900" fill="${c}">${vis.b}</text>
+            <rect x="92" y="102" width="136" height="22" rx="11" fill="#f3e8ff"/>
+            <text x="160" y="117" text-anchor="middle" font-size="11.5" font-weight="800" fill="#6b21a8">${vis.lbl}</text>
+          </svg>`;
+
+        case "finance":
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <rect x="24" y="18" width="272" height="94" rx="20" fill="#fff7ed" stroke="#f97316" stroke-width="3"/>
+            <circle cx="64" cy="65" r="24" fill="#fb923c"/>
+            <text x="64" y="71" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">RM</text>
+            <text x="104" y="45" font-size="11.5" font-weight="800" fill="#c2410c">${vis.title}</text>
+            <text x="104" y="71" font-size="16" font-weight="900" fill="#0f172a">${vis.line1}</text>
+            <rect x="104" y="80" width="122" height="22" rx="11" fill="#ea580c"/>
+            <text x="165" y="95" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">${vis.badge}</text>
+          </svg>`;
+
+        case "numCard":
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <rect x="24" y="14" width="272" height="102" rx="20" fill="#ffffff" stroke="${c}" stroke-width="3"/>
+            <rect x="24" y="14" width="272" height="28" rx="14" fill="${c}"/>
+            <rect x="24" y="28" width="272" height="14" fill="${c}"/>
+            <text x="160" y="33" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${vis.top}</text>
+            <text x="160" y="76" text-anchor="middle" font-size="22" font-weight="900" fill="#0f172a">${vis.main}</text>
+            <text x="160" y="101" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">${vis.sub}</text>
+          </svg>`;
+
+        case "compare":
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <text x="160" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">${vis.label}</text>
+            <rect x="18" y="38" width="122" height="72" rx="16" fill="#eef2ff" stroke="${c}" stroke-width="3"/>
+            <text x="79" y="80" text-anchor="middle" font-size="15.5" font-weight="900" fill="#0f172a">${vis.left}</text>
+            <circle cx="160" cy="74" r="17" fill="#0f172a"/>
+            <text x="160" y="79" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">VS</text>
+            <rect x="180" y="38" width="122" height="72" rx="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+            <text x="241" y="80" text-anchor="middle" font-size="15.5" font-weight="900" fill="#0f172a">${vis.right}</text>
+          </svg>`;
+
+        case "pie": {
+          const r = 42;
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="102" cy="65" r="${r}" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+            <circle cx="102" cy="65" r="${r/2}" fill="none" stroke="${c}" stroke-width="${r}" stroke-dasharray="${(vis.pct/100)*Math.PI*r} ${Math.PI*r}" transform="rotate(-90 102 65)"/>
+            <rect x="168" y="40" width="130" height="50" rx="14" fill="#d1fae5" stroke="${c}" stroke-width="2"/>
+            <text x="233" y="71" text-anchor="middle" font-size="15" font-weight="900" fill="#065f46">${vis.label}</text>
+          </svg>`;
+        }
+
+        case "dice":
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <rect x="76" y="25" width="76" height="76" rx="16" fill="#fff" stroke="#0f172a" stroke-width="3.5"/>
+            <circle cx="96" cy="46" r="6" fill="${c}"/><circle cx="132" cy="46" r="6" fill="${c}"/>
+            <circle cx="96" cy="63" r="6" fill="${c}"/><circle cx="132" cy="63" r="6" fill="${c}"/>
+            <circle cx="96" cy="80" r="6" fill="${c}"/><circle cx="132" cy="80" r="6" fill="${c}"/>
+            <rect x="172" y="42" width="116" height="44" rx="14" fill="#f3e8ff" stroke="${c}" stroke-width="2"/>
+            <text x="230" y="70" text-anchor="middle" font-size="15" font-weight="900" fill="#581c87">${vis.label}</text>
+          </svg>`;
+
+        case "marbles": {
+          const total = vis.n1 + vis.n2;
+          let balls = "";
+          for (let i = 0; i < total; i++) {
+            const col = i % 5, row = Math.floor(i / 5);
+            balls += `<circle cx="${86 + col * 36}" cy="${total <= 5 ? 67 : (row === 0 ? 50 : 86)}" r="14" fill="${i < vis.n1 ? vis.c1 : vis.c2}" stroke="#fff" stroke-width="2.5"/>`;
+          }
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <rect x="52" y="20" width="216" height="94" rx="22" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+            ${balls}
+          </svg>`;
+        }
+
+        case "pctMeter": {
+          const fw = Math.max(12, (vis.pct / 100) * 240);
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <text x="160" y="38" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">${vis.label}</text>
+            <rect x="40" y="56" width="240" height="32" rx="16" fill="#e2e8f0"/>
+            <rect x="40" y="56" width="${fw}" height="32" rx="16" fill="${c}"/>
+            <text x="160" y="110" text-anchor="middle" font-size="13" font-weight="900" fill="${c}">${vis.pct}%</text>
+          </svg>`;
+        }
+
+        case "dataPills": {
+          const n = vis.vals.length;
+          const w = n > 6 ? 32 : 38;
+          const sx = 160 - (n * (w + 5)) / 2;
+          const pills = vis.vals.map((v, i) => `
+            <rect x="${sx + i * (w + 5)}" y="52" width="${w}" height="40" rx="10" fill="#fff" stroke="${c}" stroke-width="2.5"/>
+            <text x="${sx + i * (w + 5) + w / 2}" y="77" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">${v}</text>
+          `).join("");
+          return `<svg viewBox="0 0 320 130" width="320" height="130" xmlns="http://www.w3.org/2000/svg">
+            <text x="160" y="34" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">${vis.label}</text>
+            ${pills}
+          </svg>`;
+        }
+
+        default: return "";
+      }
+    }
+
+    /* =====================================================================
+       5. GRAF DONAT SVG & KONFETI
+       ===================================================================== */
+    function renderDonutSVG({ correct, wrong, total, size = 128, stroke = 16, centerLabel = "Skor" }) {
+      const r = (size - stroke) / 2, circ = 2 * Math.PI * r;
+      const cLen = total > 0 ? (correct / total) * circ : 0;
+      const wLen = total > 0 ? (wrong / total) * circ : 0;
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const cx = size / 2;
+      return `<div class="donut-wrap" style="width:${size}px;height:${size}px;">
+        <svg class="donut-svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          <circle class="donut-track" cx="${cx}" cy="${cx}" r="${r}" stroke-width="${stroke}"></circle>
+          ${cLen > 0 ? `<circle class="donut-seg" cx="${cx}" cy="${cx}" r="${r}" stroke="#10b981" stroke-width="${stroke}" stroke-dasharray="${cLen} ${circ}" stroke-dashoffset="0"></circle>` : ""}
+          ${wLen > 0 ? `<circle class="donut-seg" cx="${cx}" cy="${cx}" r="${r}" stroke="#f43f5e" stroke-width="${stroke}" stroke-dasharray="${wLen} ${circ}" stroke-dashoffset="${-cLen}"></circle>` : ""}
+        </svg>
+        <div class="donut-center">
+          <span class="donut-pct" style="font-size:${Math.round(size * 0.2)}px;">${pct}%</span>
+          <span class="donut-lbl">${centerLabel}</span>
+        </div>
+      </div>`;
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas"), ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const colors = ["#10b981","#6366f1","#f59e0b","#ec4899","#0ea5e9","#facc15"];
+      const ps = Array.from({length: 110}, () => ({
+        x: Math.random()*canvas.width, y: -20 - Math.random()*140,
+        w: 7+Math.random()*7, h: 6+Math.random()*10,
+        vx: (Math.random()-0.5)*4.5, vy: 3.2+Math.random()*4.5,
+        rot: Math.random()*Math.PI, vr: (Math.random()-0.5)*0.2,
+        c: colors[Math.floor(Math.random()*colors.length)]
+      }));
+      let f = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ps.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.vy += 0.06;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
+        });
+        if (++f < 145) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    /* =====================================================================
+       6. NAVIGASI, KAROUSEL TOPIK 3D & LAMAN UTAMA
+       ===================================================================== */
+    function switchView(view) {
+      SoundFX.click();
+      currentView = view;
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      document.getElementById("view-" + view).classList.add("active");
+      document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.view === view));
+      if (view === "home") renderHome();
+      else if (view === "quiz") { buildFlashCarousel(); updateQuizUI(); }
+      else if (view === "notes") renderNotesView();
+      else if (view === "stats") renderStatsView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateHeaderStats() {
+      const o = getOverallStats();
+      document.getElementById("hdr-correct").textContent = o.correct;
+      document.getElementById("hdr-wrong").textContent = o.wrong;
+      document.getElementById("hdr-progress").textContent = `${o.answered}/${o.total}`;
+    }
+
+    function toggleSound() {
+      const on = SoundFX.toggle();
+      const btn = document.getElementById("btn-sound");
+      btn.classList.toggle("active", on);
+      btn.innerHTML = on ? "🔊 <span>Audio</span>" : "🔇 <span>Senyap</span>";
+    }
+
+    function getTopicRadius() {
+      const w = window.innerWidth;
+      if (w < 460) return 420;
+      if (w < 768) return 490;
+      return 560;
+    }
+
+    function buildTopicCarousel() {
+      const ring = document.getElementById("topic-carousel-ring");
+      const n = topics.length, step = 360 / n, radius = getTopicRadius();
+      ring.innerHTML = topics.map((t, idx) => {
+        const s = getTopicStats(t.id), pct = Math.round((s.answered / s.total) * 100);
+        return `<div class="topic-3d-card" data-idx="${idx}"
+          style="background:${t.grad}; transform: rotateY(${idx * step}deg) translateZ(${radius}px);"
+          onclick="handleTopicCardClick(${idx})">
+          <div>
+            <div class="topic-card-top">
+              <span class="topic-badge-num">TOPIK ${idx + 1}</span>
+              <span class="topic-badge-num">${s.total} Soalan</span>
+            </div>
+            <div class="topic-emoji-big">${t.emoji}</div>
+            <h4>${t.shortTitle}</h4>
+            <p class="topic-sub">Betul: <strong>${s.correct}</strong> • Salah: <strong>${s.wrong}</strong></p>
+          </div>
+          <div>
+            <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+            <div class="mini-bar-meta"><span>Kemajuan</span><span>${s.answered}/${s.total}</span></div>
+            <div class="topic-start-pill">${s.answered === s.total ? "Ulang Kaji ✓" : s.answered > 0 ? "Sambung Kuiz →" : "Mula Kuiz →"}</div>
+          </div>
+        </div>`;
+      }).join("");
+      positionTopicCarousel();
+    }
+
+    function positionTopicCarousel() {
+      const ring = document.getElementById("topic-carousel-ring");
+      const n = topics.length, step = 360 / n, radius = getTopicRadius();
+      ring.style.transform = `translateZ(-${radius}px) rotateY(${-topicCarouselIndex * step}deg)`;
+      ring.querySelectorAll(".topic-3d-card").forEach((card, i) => {
+        let diff = Math.abs(i - topicCarouselIndex) % n;
+        if (diff > n / 2) diff = n - diff;
+        card.classList.remove("is-front", "is-side", "is-back", "is-far");
+        if (diff === 0) card.classList.add("is-front");
+        else if (diff === 1) card.classList.add("is-side");
+        else if (diff === 2) card.classList.add("is-back");
+        else card.classList.add("is-far");
+      });
+      document.getElementById("topic-carousel-counter").textContent = `Topik ${topicCarouselIndex + 1} / ${n}`;
+    }
+
+    function rotateTopicCarousel(delta) {
+      SoundFX.slide();
+      topicCarouselIndex = (topicCarouselIndex + delta + topics.length) % topics.length;
+      positionTopicCarousel();
+    }
+
+    function handleTopicCardClick(idx) {
+      if (idx === topicCarouselIndex) openTopicQuiz(topics[idx].id);
+      else { SoundFX.slide(); topicCarouselIndex = idx; positionTopicCarousel(); }
+    }
+
+    function renderHome() {
+      updateHeaderStats();
+      const o = getOverallStats();
+      document.getElementById("hero-donut-container").innerHTML = renderDonutSVG({
+        correct: o.correct, wrong: o.wrong, total: o.total, size: 118, stroke: 14, centerLabel: `${o.answered}/${o.total}`
+      });
+      document.getElementById("hero-donut-legend").innerHTML = `
+        <div class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span> Betul: ${o.correct}</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#f43f5e;"></span> Salah: ${o.wrong}</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:rgba(255,255,255,0.2);"></span> Belum: ${o.left}</div>`;
+      buildTopicCarousel();
+      document.getElementById("quick-topic-grid").innerHTML = topics.map((t, i) => {
+        const s = getTopicStats(t.id);
+        return `<button class="topic-tile" type="button" onclick="openTopicQuiz('${t.id}')">
+          <div class="topic-tile-head">
+            <span class="tile-icon" style="background:${t.grad};">${t.emoji}</span>
+            <span class="stat-pill" style="padding:4px 9px;font-size:0.74rem;">
+              <span style="color:#34d399;">✓${s.correct}</span><span style="opacity:.4">|</span><span style="color:#fb7185;">✗${s.wrong}</span>
+            </span>
+          </div>
+          <h4>${i + 1}. ${t.shortTitle}</h4>
+          <small>${s.answered}/${s.total} dijawab • ${s.total} soalan</small>
+        </button>`;
+      }).join("");
+    }
+
+    /* =====================================================================
+       7. KUIZ FLASHCARD 3D (MENYOKONG 10 & 20 SOALAN DENGAN LANCAR)
+       ===================================================================== */
+    function populateTopicSelect() {
+      const sel = document.getElementById("quiz-topic-select");
+      sel.innerHTML = topics.map((t, i) => `<option value="${t.id}">${i + 1}. ${t.emoji} ${t.shortTitle} (${t.questions.length} soalan)</option>`).join("");
+      sel.value = activeTopicId;
+    }
+
+    function openTopicQuiz(tid) {
+      activeTopicId = tid;
+      activeQIndex = 0;
+      const idx = topics.findIndex(t => t.id === tid);
+      if (idx >= 0) topicCarouselIndex = idx;
+      populateTopicSelect();
+      document.getElementById("quiz-topic-select").value = tid;
+      if (currentView !== "quiz") switchView("quiz");
+      else { SoundFX.click(); buildFlashCarousel(); updateQuizUI(); }
+    }
+
+    function getFlashRadius(n) {
+      const w = window.innerWidth;
+      const base = n > 12 ? 1.75 : 1.0;
+      if (w < 460) return Math.round(520 * base);
+      if (w < 768) return Math.round(670 * base);
+      return Math.round(820 * base);
+    }
+
+    function buildFlashCarousel() {
+      const topic = topics.find(t => t.id === activeTopicId);
+      const ring = document.getElementById("flash-ring");
+      const n = topic.questions.length, step = 360 / n, radius = getFlashRadius(n);
+
+      ring.innerHTML = topic.questions.map((q, idx) => {
+        const key = `${topic.id}_${idx}`;
+        const saved = getAnswer(topic.id, idx);
+        const isFlipped = !!flippedMap[key];
+        const aCls = saved ? (saved.chosen === "A" ? (saved.correct ? "selected-correct" : "selected-wrong") : (q.ans === "A" ? "selected-correct" : "")) : "";
+        const bCls = saved ? (saved.chosen === "B" ? (saved.correct ? "selected-correct" : "selected-wrong") : (q.ans === "B" ? "selected-correct" : "")) : "";
+        const correctTxt = q.ans === "A" ? q.a : q.b;
+
+        let bClsName = "is-neutral", bEmoji = "📘", bTitle = "Cara Mendapatkan Jawapan", bSub = "Pilih A atau B di hadapan kad untuk rekod skor.";
+        if (saved) {
+          if (saved.correct) {
+            bClsName = "is-correct"; bEmoji = "🎉"; bTitle = "Tahniah! Jawapan Betul!";
+            bSub = `Anda pilih ${saved.chosen}: ${saved.chosen === "A" ? q.a : q.b}`;
+          } else {
+            bClsName = "is-wrong"; bEmoji = "💡"; bTitle = "Oops! Kurang Tepat";
+            bSub = `Anda pilih ${saved.chosen} • Jawapan betul ialah ${q.ans}`;
+          }
+        }
+        const safeSpeak = q.q.replace(/'/g, "");
+
+        return `<div class="flash-slot" data-qidx="${idx}" style="transform: rotateY(${idx * step}deg) translateZ(${radius}px);">
+          <div class="flipper ${isFlipped ? "is-flipped" : ""}" id="flipper-${idx}">
+            <div class="card-face front">
+              <div class="card-color-bar" style="background:${topic.grad};"></div>
+              <div>
+                <div class="card-header">
+                  <span class="q-chip" style="background:${topic.color};">${topic.emoji} Soalan ${idx + 1} / ${n}</span>
+                  <div class="card-mini-actions">
+                    <button class="chip-btn" type="button" onclick="speakText('${safeSpeak}')" title="Dengar soalan">🔊</button>
+                    <button class="chip-btn" type="button" onclick="toggleHint(${idx})">💡 Nota</button>
+                  </div>
+                </div>
+                <div class="visual-stage">${renderVisualSVG(q.vis, topic.color)}</div>
+                <p class="question-text">${q.q}</p>
+                <div class="hint-box" id="hint-${idx}">💡 <strong>Petunjuk:</strong> ${q.hint}</div>
+              </div>
+              <div>
+                <div class="choices-grid">
+                  <button class="choice-btn ${aCls}" type="button" onclick="answerQuestion(${idx}, 'A')">
+                  <span class="choice-letter">A</span><span class="choice-val">${q.a}</span>
+                  </button>
+                  <button class="choice-btn ${bCls}" type="button" onclick="answerQuestion(${idx}, 'B')">
+                    <span class="choice-letter">B</span><span class="choice-val">${q.b}</span>
+                  </button>
+                </div>
+
+                <div class="flip-prompt-row">
+                  <button class="chip-btn" type="button" onclick="flipCard(${idx})">
+                    ${saved ? "📖 Lihat Semula Langkah Penyelesaian →" : "🔍 Intai Cara Penyelesaian"}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- MUKA BELAKANG (KEPUTUSAN + LANGKAH PENYELESAIAN BERNOTA) -->
+            <div class="card-face back">
+              <div class="card-color-bar" style="background:${saved ? (saved.correct ? "var(--green)" : "var(--red)") : topic.grad};"></div>
+              <div>
+                <div class="card-header">
+                  <span class="q-chip" style="background:#1e293b;">📝 Penyelesaian S${idx + 1}</span>
+                  <button class="chip-btn" type="button" onclick="flipCard(${idx})">↩️ Soalan</button>
+                </div>
+
+                <div class="result-banner ${bClsName}">
+                  <div class="result-emoji">${bEmoji}</div>
+                  <div>
+                    <h4>${bTitle}</h4>
+                    <p>${bSub}</p>
+                  </div>
+                </div>
+
+                <div class="answer-box">
+                  <div class="answer-box-title">Jawapan Tepat</div>
+                  <div class="answer-final">${q.ans}: ${correctTxt}</div>
+                </div>
+
+                <div class="steps-box">
+                  <h5>🧮 Cara Untuk Mendapatkan Jawapan:</h5>
+                  <ol class="steps-list">
+                    ${q.steps.map((st, si) => `<li><span class="step-num">${si + 1}</span><span>${st}</span></li>`).join("")}
+                  </ol>
+                </div>
+
+                <div class="note-tip">📌 <strong>Nota Ringkas:</strong> ${q.note}</div>
+              </div>
+
+              <div class="back-actions">
+                <button class="back-btn flip-back" type="button" onclick="flipCard(${idx})">↩️ Lihat Kad Depan</button>
+                <button class="back-btn next-q" type="button" onclick="${idx < n - 1 ? "moveQuestion(1)" : "finishTopicAction()"}">
+                  ${idx < n - 1 ? "Soalan Seterusnya →" : "Lihat Keputusan →"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+
+      positionFlashCarousel();
+    }
+
+    function positionFlashCarousel() {
+      const topic = topics.find(t => t.id === activeTopicId);
+      const ring = document.getElementById("flash-ring");
+      if (!ring || !topic) return;
+      const n = topic.questions.length;
+      const step = 360 / n;
+      const radius = getFlashRadius(n);
+
+      ring.style.transform = `translateZ(-${radius}px) rotateY(${-activeQIndex * step}deg)`;
+
+      ring.querySelectorAll(".flash-slot").forEach((slot, i) => {
+        let diff = Math.abs(i - activeQIndex) % n;
+        if (diff > n / 2) diff = n - diff;
+        slot.classList.remove("active-card", "side-card", "hidden-far");
+        if (diff === 0) slot.classList.add("active-card");
+        else if (diff === 1) slot.classList.add("side-card");
+        else slot.classList.add("hidden-far");
+      });
+
+      document.getElementById("q-counter").textContent = `Soalan ${activeQIndex + 1} / ${n}`;
+    }
+
+    function updateQuizUI() {
+      const topic = topics.find(t => t.id === activeTopicId);
+      const s = getTopicStats(activeTopicId);
+      updateHeaderStats();
+
+      // Bar nombor soalan (1–20 atau 1–10)
+      document.getElementById("q-dots-bar").innerHTML = topic.questions.map((_, i) => {
+        const a = getAnswer(activeTopicId, i);
+        const cls = [
+          "q-dot",
+          a ? (a.correct ? "correct" : "wrong") : "",
+          i === activeQIndex ? "active" : ""
+        ].join(" ");
+        return `<button class="${cls}" type="button" onclick="goToQuestion(${i})">${i + 1}</button>`;
+      }).join("");
+
+      // Graf donat sisi topik aktif
+      document.getElementById("topic-donut-container").innerHTML = renderDonutSVG({
+        correct: s.correct, wrong: s.wrong, total: s.total, size: 146, stroke: 18, centerLabel: `${s.correct}/${s.total} Betul`
+      });
+      document.getElementById("side-correct").textContent = s.correct;
+      document.getElementById("side-wrong").textContent = s.wrong;
+      document.getElementById("side-left").textContent = s.left;
+
+      // Nota & rumus pantas topik aktif
+      document.getElementById("side-topic-notes").innerHTML = `
+        <div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.08);color:#fff;font-weight:700;margin-bottom:8px;font-size:0.8rem;">
+          ${topic.formula}
+        </div>
+        <ul>${topic.notes.map(n => `<li>${n}</li>`).join("")}</ul>
+      `;
+
+      // Banner tahniah apabila semua soalan topik selesai
+      const toast = document.getElementById("finish-toast");
+      if (s.answered === s.total) {
+        toast.classList.add("show");
+        const pct = Math.round((s.correct / s.total) * 100);
+        document.getElementById("finish-title").textContent =
+          pct >= 80 ? `🏆 Cemerlang! Skor ${s.correct}/${s.total} (${pct}%)!` : `🎉 Selesai! Skor ${s.correct}/${s.total} (${pct}%)`;
+        document.getElementById("finish-sub").textContent =
+          pct >= 80 ? "Mantap! Anda sudah bersedia ke topik seterusnya." : "Bagus! Semak langkah penyelesaian bagi soalan salah untuk lebih kukuh.";
+      } else {
+        toast.classList.remove("show");
+      }
+
+      positionFlashCarousel();
+    }
+
+    function toggleHint(qIdx) {
+      SoundFX.click();
+      const el = document.getElementById("hint-" + qIdx);
+      if (el) el.classList.toggle("show");
+    }
+
+    function flipCard(qIdx) {
+      SoundFX.flip();
+      const key = `${activeTopicId}_${qIdx}`;
+      flippedMap[key] = !flippedMap[key];
+      const flipper = document.getElementById("flipper-" + qIdx);
+      if (flipper) flipper.classList.toggle("is-flipped", flippedMap[key]);
+    }
+
+    function flipActiveCard() {
+      flipCard(activeQIndex);
+    }
+
+    function answerQuestion(qIdx, choice) {
+      const topic = topics.find(t => t.id === activeTopicId);
+      const q = topic.questions[qIdx];
+      const already = getAnswer(activeTopicId, qIdx);
+      const isCorrect = choice === q.ans;
+
+      setAnswer(activeTopicId, qIdx, choice, isCorrect);
+      if (isCorrect) SoundFX.correct();
+      else SoundFX.wrong();
+
+      flippedMap[`${activeTopicId}_${qIdx}`] = true;
+      buildFlashCarousel();
+      updateQuizUI();
+
+      const s = getTopicStats(activeTopicId);
+      if (!already && s.answered === s.total) {
+        setTimeout(() => {
+          SoundFX.fanfare();
+          launchConfetti();
+        }, 420);
+      }
+    }
+
+    function goToQuestion(idx) {
+      SoundFX.slide();
+      activeQIndex = idx;
+      updateQuizUI();
+    }
+
+    function moveQuestion(delta) {
+      const topic = topics.find(t => t.id === activeTopicId);
+      const n = topic.questions.length;
+      SoundFX.slide();
+      activeQIndex = (activeQIndex + delta + n) % n;
+      updateQuizUI();
+    }
+
+    function finishTopicAction() {
+      switchView("stats");
+    }
+
+    function goNextTopic() {
+      const idx = topics.findIndex(t => t.id === activeTopicId);
+      openTopicQuiz(topics[(idx + 1) % topics.length].id);
+    }
+
+    function resetCurrentTopic() {
+      const topic = topics.find(t => t.id === activeTopicId);
+      if (!confirm(`Ulang semula semua ${topic.questions.length} soalan dalam topik ini?`)) return;
+      delete progress[activeTopicId];
+      saveProgress();
+      topic.questions.forEach((_, i) => delete flippedMap[`${activeTopicId}_${i}`]);
+      activeQIndex = 0;
+      SoundFX.click();
+      buildFlashCarousel();
+      updateQuizUI();
+    }
+
+    /* =====================================================================
+       8. PAPARAN NOTA RINGKAS & GRAF DONAT KESELURUHAN
+       ===================================================================== */
+    function renderNotesView() {
+      document.getElementById("notes-grid").innerHTML = topics.map((t, i) => `
+        <article class="note-card">
+          <div class="note-card-head">
+            <div class="note-badge" style="background:${t.grad};">${t.emoji}</div>
+            <div>
+              <h4>Topik ${i + 1}: ${t.title}</h4>
+              <div class="note-kssr">Matematik Tingkatan 4 • KSSM (${t.questions.length} soalan)</div>
+            </div>
+          </div>
+          <div class="formula-box">📌 Rumus Utama:<br>${t.formula}</div>
+          <ul class="note-bullets">
+            ${t.notes.map(n => `<li>${n}</li>`).join("")}
+          </ul>
+          <div style="margin-top:auto;padding-top:6px;">
+            <button class="btn-secondary" style="width:100%;font-size:0.84rem;" type="button" onclick="openTopicQuiz('${t.id}')">
+              ▶️ Latih Tubi Topik Ini (${t.questions.length} Soalan)
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderStatsView() {
+      updateHeaderStats();
+      const o = getOverallStats();
+
+      document.getElementById("overall-donut-big").innerHTML = renderDonutSVG({
+        correct: o.correct, wrong: o.wrong, total: o.total, size: 196, stroke: 22, centerLabel: `${o.correct}/${o.total} Betul`
+      });
+      document.getElementById("overall-donut-legend").innerHTML = `
+        <div class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span> Betul (${o.correct})</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#f43f5e;"></span> Salah (${o.wrong})</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:rgba(255,255,255,0.2);"></span> Belum (${o.left})</div>
+      `;
+
+      document.getElementById("stat-total-correct").textContent = o.correct;
+      document.getElementById("stat-total-wrong").textContent = o.wrong;
+      document.getElementById("stat-total-left").textContent = o.left;
+
+      const pct = o.answered > 0 ? Math.round((o.correct / o.answered) * 100) : 0;
+      const summary = document.getElementById("overall-summary-text");
+      if (o.answered === 0) {
+        summary.innerHTML = "Anda belum menjawab sebarang soalan lagi. Pilih topik pada <strong>Karousel Topik</strong> untuk bermula!";
+      } else {
+        summary.innerHTML = `Anda telah menjawab <strong>${o.answered} daripada ${o.total} soalan</strong> dengan ketepatan <strong>${pct}%</strong>. ` +
+          (pct >= 80 ? "Prestasi sangat cemerlang! Teruskan momentum anda 🌟" : "Teruskan berlatih dan semak langkah penyelesaian bagi soalan yang salah 💪");
+      }
+
+      // 11 Graf Donat mengikut topik
+      document.getElementById("topic-donuts-grid").innerHTML = topics.map((t, i) => {
+        const s = getTopicStats(t.id);
+        return `
+          <div class="topic-donut-card">
+            <h5>${t.emoji} ${i + 1}. ${t.shortTitle}</h5>
+            ${renderDonutSVG({ correct: s.correct, wrong: s.wrong, total: s.total, size: 112, stroke: 13, centerLabel: `${s.answered}/${s.total}` })}
+            <div class="donut-counts">
+              <span style="color:#34d399;">✓ ${s.correct} Betul</span>
+              <span style="color:#fb7185;">✗ ${s.wrong} Salah</span>
+            </div>
+            <button class="icon-btn" style="width:100%;justify-content:center;font-size:0.78rem;" type="button" onclick="openTopicQuiz('${t.id}')">
+              ${s.answered === s.total ? "Ulang Kaji" : "Sambung Kuiz"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      // Senarai soalan salah untuk ulang kaji
+      const mistakesBox = document.getElementById("mistakes-review");
+      const mistakes = [];
+      topics.forEach(t => {
+        t.questions.forEach((q, qi) => {
+          const a = getAnswer(t.id, qi);
+          if (a && !a.correct) mistakes.push({ t, q, qi });
+        });
+      });
+
+      if (mistakes.length === 0) {
+        mistakesBox.innerHTML = `<p style="color:var(--text-muted);font-size:0.88rem;padding:6px 0;">
+          Tiada rekod jawapan salah buat masa ini. ${o.answered > 0 ? "Tahniah, semua jawapan anda tepat! 🎉" : "Mula menjawab untuk melihat analisis di sini."}
+        </p>`;
+      } else {
+        mistakesBox.innerHTML = `<div class="review-list">` + mistakes.map(m => `
+          <div class="review-item">
+            <div style="flex:1;min-width:220px;">
+              <h6>${m.t.emoji} ${m.t.shortTitle} (S${m.qi + 1}): ${m.q.q}</h6>
+              <p>Jawapan betul: <strong style="color:#34d399;">${m.q.ans} — ${m.q.ans === "A" ? m.q.a : m.q.b}</strong> • Nota: ${m.q.note}</p>
+            </div>
+            <button class="icon-btn" type="button" onclick="jumpToMistake('${m.t.id}', ${m.qi})">Semak Kad →</button>
+          </div>
+        `).join("") + `</div>`;
+      }
+    }
+
+    function jumpToMistake(topicId, qIdx) {
+      activeTopicId = topicId;
+      activeQIndex = qIdx;
+      flippedMap[`${topicId}_${qIdx}`] = true;
+      populateTopicSelect();
+      switchView("quiz");
+    }
+
+    function resetAllProgress() {
+      if (!confirm("Adakah anda pasti mahu memadam semua rekod skor 210 soalan?")) return;
+      progress = {};
+      flippedMap = {};
+      saveProgress();
+      SoundFX.click();
+      renderStatsView();
+    }
+
+    /* =====================================================================
+       9. FUNGSI MUAT TURUN (APLIKASI, NOTA & LAPORAN KEPUTUSAN)
+       ===================================================================== */
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 250);
+    }
+
+    function downloadSelfApp() {
+      SoundFX.click();
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      triggerDownload("index.html", html, "text/html;charset=utf-8");
+    }
+
+    function downloadNotesReport() {
+      SoundFX.click();
+      const body = topics.map((t, i) => `
+        <section style="border:1px solid #cbd5e1;border-radius:12px;padding:16px;margin-bottom:14px;">
+          <h2 style="margin:0 0 8px;color:#0f172a;">${i + 1}. ${t.emoji} ${t.title}</h2>
+          <p style="background:#eef2ff;padding:10px;border-radius:8px;font-weight:bold;color:#1e3a8a;">Rumus: ${t.formula}</p>
+          <ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul>
+        </section>
+      `).join("");
+      const html = `<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><title>Nota Matematik Tingkatan 4</title>
+        <style>body{font-family:Arial,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;line-height:1.5;}</style></head>
+        <body><h1>📘 Nota Ringkas Matematik Tingkatan 4 (KSSM)</h1>${body}</body></html>`;
+      triggerDownload("nota-matematik-tingkatan-4.html", html, "text/html;charset=utf-8");
+    }
+
+    function downloadResultsReport() {
+      SoundFX.click();
+      const o = getOverallStats();
+      const rows = topics.map((t, i) => {
+        const s = getTopicStats(t.id);
+        const pct = Math.round((s.correct / s.total) * 100);
+        return `<tr><td>${i + 1}. ${t.title}</td><td>${s.correct}</td><td>${s.wrong}</td><td>${s.left}</td><td>${pct}%</td></tr>`;
+      }).join("");
+      const html = `<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><title>Laporan Kuiz Matematik Tingkatan 4</title>
+        <style>body{font-family:Arial,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;}
+        table{width:100%;border-collapse:collapse;margin-top:16px;}th,td{border:1px solid #cbd5e1;padding:10px;text-align:center;}
+        th{background:#1e293b;color:#fff;}td:first-child{text-align:left;font-weight:bold;}</style></head>
+        <body><h1>📊 Laporan Keputusan Kuiz 3D Matematik Tingkatan 4</h1>
+        <p><strong>Jumlah Keseluruhan:</strong> ${o.correct} Betul | ${o.wrong} Salah | ${o.left} Belum Dijawab (daripada ${o.total} soalan)</p>
+        <table><thead><tr><th>Topik</th><th>Betul</th><th>Salah</th><th>Belum</th><th>Peratus</th></tr></thead><tbody>${rows}</tbody></table>
+        <p style="margin-top:18px;color:#475569;">Dijana pada: ${new Date().toLocaleString("ms-MY")}</p></body></html>`;
+      triggerDownload("keputusan-matematik-tingkatan-4.html", html, "text/html;charset=utf-8");
+    }
+
+    /* =====================================================================
+       10. KAWALAN LERET (TOUCH/SWIPE), PAPAN KEKUNCI & RESIZE
+       ===================================================================== */
+    function attachSwipe(elId, onLeft, onRight) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      let startX = null;
+      el.addEventListener("touchstart", e => {
+        if (e.touches.length === 1) startX = e.touches[0].clientX;
+      }, { passive: true });
+      el.addEventListener("touchend", e => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 48) {
+          if (dx < 0) onLeft();
+          else onRight();
+        }
+      }, { passive: true });
+    }
+
+    document.addEventListener("keydown", e => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (currentView === "home") {
+        if (e.key === "ArrowLeft") rotateTopicCarousel(-1);
+        if (e.key === "ArrowRight") rotateTopicCarousel(1);
+        if (e.key === "Enter") openTopicQuiz(topics[topicCarouselIndex].id);
+      } else if (currentView === "quiz") {
+        if (e.key === "ArrowLeft") moveQuestion(-1);
+        else if (e.key === "ArrowRight") moveQuestion(1);
+        else if (e.key === " ") { e.preventDefault(); flipActiveCard(); }
+        else if (e.key.toLowerCase() === "a") answerQuestion(activeQIndex, "A");
+        else if (e.key.toLowerCase() === "b") answerQuestion(activeQIndex, "B");
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (currentView === "home") buildTopicCarousel();
+      if (currentView === "quiz") buildFlashCarousel();
+    });
+
+    /* =====================================================================
+       11. PERMULAAN APLIKASI
+       ===================================================================== */
+    (function init() {
+      populateTopicSelect();
+      attachSwipe("topic-carousel-shell", () => rotateTopicCarousel(1), () => rotateTopicCarousel(-1));
+      attachSwipe("flash-stage", () => moveQuestion(1), () => moveQuestion(-1));
+      renderHome();
+    })();
+  </script>
+</body>
+</html>
